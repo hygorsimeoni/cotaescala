@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Ateliê</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1d1f'/%3E%3Cpath d='M8 23h16M8 20v6M24 20v6' stroke='%23ff5a1f' stroke-width='2'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23fff'/%3E%3Cpath d='M11 19q0-5 5-5t5 5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de trabalho, direto e calmo, para a dona do ateliê
+   IDEA: a prancha técnica do site vira a mesa de controle: carimbos, cotas, livro-caixa
+   PICTURE: a lista de pedidos com status e o livro-caixa do mês são o próprio desenho
+   COLOUR and TYPE: branco, grafite, laranja de marcador; cores de status só nos selos; Archivo + Archivo Narrow
+   LAYOUT: barra superior com abas, indicadores, filtros e tabela; ficha do pedido em painel lateral */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#f6f7f8,#1d2024);--ink:light-dark(#1b1d1f,#eceef0);--mute:light-dark(#5d636a,#a3a9b0);--line:light-dark(#d9dde1,#33383e);--grid:light-dark(#eef0f2,#202328);--acc:#ff5a1f;--pos:light-dark(#0b7a5c,#4cc59d);--neg:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{border-color:transparent;background:none}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.k{font:600 12px "Archivo Narrow",sans-serif;color:var(--mute)}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.demo button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.lcard{width:min(420px,100%);background:var(--bg);border:1.5px solid var(--ink);border-radius:4px}
+.lcard form{padding:26px;display:grid;gap:14px}
+.lcard h1{margin:0;font-size:32px;line-height:1.05}
+.lcard .stampb{border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;padding:10px 16px;font-size:13px}
+.lcard .stampb a{color:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;white-space:nowrap;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px;flex:none}
+.msg{font-size:14px;margin:0;min-height:1.3em;color:var(--mute)}.msg.err{color:var(--neg)}
+/* app */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:16px;min-height:62px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--paper);padding:4px;border-radius:11px}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.who span{overflow:hidden;text-overflow:ellipsis;max-width:200px;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;margin-bottom:18px}
+.kpi{padding:14px 18px;border-right:1px solid var(--line);display:grid;gap:2px}
+.kpi:last-child{border-right:0}
+.kpi b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mute);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.filters input{flex:1 1 240px}.filters select{flex:0 1 240px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 12px "Archivo Narrow",sans-serif;color:var(--mute);padding:10px 12px;border-bottom:1.5px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--paper)}
+td b{font-weight:600}td small{display:block;color:var(--mute);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px 3px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--mute))}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+/* drawer */
+.shade{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;border-left:1.5px solid var(--ink)}
+.dhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:20px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbody{overflow-y:auto;padding:18px;display:grid;gap:20px;flex:1}
+.dfoot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.dfoot .btn{flex:1 1 180px}
+.ctrl{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:14px;display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px}
+legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8px}
+.saldo{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}
+.saldo b{font-variant-numeric:tabular-nums}
+.pay{display:flex;gap:8px;align-items:end}.pay label{flex:1}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.hist li{display:flex;justify-content:space-between;gap:10px;border-left:3px solid var(--line);padding-left:10px}
+.hist li:first-child{border-color:var(--acc)}
+/* financeiro */
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.tipo{display:flex;gap:6px}
+.tipo label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;font-weight:600}
+.tipo label:has(input:checked){border-color:var(--ink);background:var(--paper)}
+.tipo input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:12px;background:var(--paper);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.mes{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.mes .t{display:grid;gap:3px}.mes .t i{display:block;height:9px;border-radius:5px}
+.mes .e{background:var(--pos)}.mes .s{background:var(--acc)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .who span{display:none}
+  .kpis{grid-template-columns:1fr 1fr}.kpi{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.kpi:nth-child(2n){border-right:0}.kpi:nth-last-child(-n+2){border-bottom:0}.kpi b{font-size:22px}
+  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font:600 12px "Archivo Narrow",sans-serif;color:var(--mute);padding-top:2px}
+  .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.drawer{animation:in .22s ease}@keyframes in{from{transform:translateX(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden><span><b>Modo demonstração.</b> Dados de exemplo salvos só neste navegador. Para entrar, use qualquer e-mail e a senha <b>demo</b>.</span><button type="button" id="zerar">Restaurar exemplos</button></div>
+
+<section class="login" id="login" hidden>
+  <div class="lcard">
+    <form id="flogin" novalidate>
+      <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg>Cota Escala Ateliê</a>
+      <h1>Painel do ateliê</h1>
+      <label>E-mail<input id="lemail" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="lsenha" type="password" autocomplete="current-password" required></label>
+      <button class="btn main" id="bentrar">Entrar</button>
+      <p class="msg" id="lmsg" role="alert"></p>
+    </form>
+    <div class="stampb"><a href="index.html">Voltar ao site</a><a href="#" id="esqueci">Esqueci a senha</a></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <a class="logo" href="index.html" title="Abrir o site"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg></a>
+    <div class="tabs" role="tablist"><button role="tab" id="tb-ped" aria-selected="true">Pedidos</button><button role="tab" id="tb-fin" aria-selected="false">Financeiro</button></div>
+    <div class="who"><span id="uemail"></span><button class="btn sm" id="bsair">Sair</button></div>
+  </div></header>
+
+  <main>
+    <section id="v-ped">
+      <div class="head"><h1>Pedidos</h1><button class="btn main" id="bnovo">Novo pedido</button></div>
+      <div class="kpis" id="kped"></div>
+      <div class="filters"><input id="busca" type="search" placeholder="Buscar por nome, número, peça ou telefone" aria-label="Buscar pedidos"></div>
+      <div class="chips" id="chips"></div>
+      <div class="box scroll" style="padding:0"><table class="stack"><thead><tr><th>Pedido</th><th>Cliente</th><th>Peça</th><th>Status</th><th>Previsão</th><th class="num">Valor</th><th class="num">A receber</th></tr></thead><tbody id="tped"></tbody></table></div>
+      <p class="msg" id="pmsg"></p>
+    </section>
+
+    <section id="v-fin" hidden>
+      <div class="head"><h1>Financeiro</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><label style="width:180px"><span class="k">Mês</span><input type="month" id="mes"></label><button class="btn" id="bcsv" style="align-self:end">Exportar CSV</button></div></div>
+      <div class="kpis" id="kfin"></div>
+      <div class="fgrid">
+        <form class="box" id="flanc" novalidate style="display:grid;gap:12px">
+          <h2>Novo lançamento</h2>
+          <div class="tipo"><label><input type="radio" name="tipo" value="entrada" checked>Entrada</label><label><input type="radio" name="tipo" value="saida">Saída</label></div>
+          <div class="g2"><label>Data<input type="date" id="ldata" required></label><label>Valor (R$)<input id="lvalor" inputmode="decimal" placeholder="0,00" required></label></div>
+          <label>Descrição<input id="ldesc" placeholder="Ex.: Filamento PLA branco 1 kg" required></label>
+          <div class="g2"><label>Categoria<select id="lcat"></select></label><label>Pedido (opcional)<input id="lped" list="nums" placeholder="Nº do pedido"></label></div>
+          <datalist id="nums"></datalist>
+          <button class="btn main">Adicionar lançamento</button>
+          <p class="msg" id="fmsg" role="alert"></p>
+        </form>
+        <div class="box">
+          <h2>Saídas do mês por categoria</h2>
+          <div class="bars" id="bcat"></div>
+          <h2 style="margin-top:22px">Últimos 6 meses</h2>
+          <div class="legend"><span style="--c:var(--pos)">Entradas</span><span style="--c:var(--acc)">Saídas</span></div>
+          <div class="bars" id="b6"></div>
+        </div>
+      </div>
+      <div class="box scroll" style="padding:0"><table class="stack"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Pedido</th><th class="num">Valor</th><th></th></tr></thead><tbody id="tlanc"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dtit">
+  <div class="dhead"><h2 id="dtit">Pedido</h2><button class="btn sm ghost" id="dfechar" aria-label="Fechar">Fechar</button></div>
+  <form class="dbody" id="fped" novalidate>
+    <div class="ctrl">
+      <div class="g2"><label>Status<select id="p-status"></select></label><label>Previsão de entrega<input type="date" id="p-previsao"></label></div>
+      <div class="g2"><label>Valor final (R$)<input id="p-valorFinal" inputmode="decimal"></label><label>Valor recebido (R$)<input id="p-valorPago" inputmode="decimal"></label></div>
+      <div class="saldo"><span>Estimativa do site: <b id="p-est">-</b></span><span>A receber: <b id="p-saldo">-</b></span></div>
+      <div class="pay"><label>Registrar pagamento agora (R$)<input id="p-pag" inputmode="decimal" placeholder="0,00"></label><button type="button" class="btn" id="bpag">Lançar</button></div>
+      <label>Notas internas<textarea id="p-notas" placeholder="Só você vê. Ex.: cliente pediu cabelo mais escuro."></textarea></label>
+    </div>
+    <div id="pcampos" style="display:grid;gap:20px"></div>
+    <div><h2>Histórico</h2><ul class="hist" id="phist"></ul></div>
+  </form>
+  <div class="dfoot"><button class="btn main" id="bsalvar">Salvar alterações</button><a class="btn" id="bwa" href="#" target="_blank" rel="noopener">Avisar cliente no WhatsApp</a></div>
+  <p class="msg" id="dmsg" role="alert" style="padding:0 18px 12px"></p>
+</aside>
+
+<script type="module">
+import * as D from './js/dados.js';
+{
+const $=id=>document.getElementById(id);
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const dmy=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const num=s=>{const v=parseFloat(String(s??'').replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(v)?v:0};
+const fmtIn=v=>v?String(+(+v).toFixed(2)).replace('.',','):'';
+const COR={'Recebido':'#ff5a1f','Em análise':'#ff5a1f','Aguardando aprovação':'#c98a00','Aguardando pagamento':'#c98a00','Em produção':'#2f6fdb','Acabamento':'#2f6fdb','Pronto':'#0b8a66','Enviado':'#0b8a66','Entregue':'#7d848b','Cancelado':'#b3261e'};
+const ATIVO=s=>!['Entregue','Cancelado'].includes(s);
+const PECAS=['Personagem','Topo de bolo','Brinde / lembrancinha','Miniatura decorativa','Maquete arquitetônica','Maquete de interiores','Urbanística / topográfica','Volumetria / estudo','Outro'];
+const CAMPOS=[
+ ['Cliente',[['nome','Nome'],['fone','WhatsApp','tel'],['email','E-mail','email'],['doc','CPF ou CNPJ']]],
+ ['Peça',[['peca','Peça','list'],['tamanho','Tamanho'],['acabamento','Acabamento'],['adicionais','Adicionais'],['qtd','Quantidade','number'],['prazo','Prazo'],['dataDesejada','Data desejada','date'],['ocasiao','Ocasião']]],
+ ['Entrega e pagamento',[['entrega','Entrega'],['endereco','Endereço'],['pagamento','Forma de pagamento']]],
+ ['Descrição e arquivos',[['obs','Descrição da cliente','textarea'],['arquivos','Arquivos recebidos','textarea']]]
+];
+let pedidos=[],lancs=[],filtro='Ativos',atual=null,novo=false,user=null;
+
+if(D.DEMO)$('demo').hidden=false;
+$('zerar').onclick=()=>{D.zerarDemo();location.reload()};
+
+// ---- login ----
+D.aoMudarLogin(async u=>{
+  user=u;$('login').hidden=!!u;$('app').hidden=!u;
+  if(u){$('uemail').textContent=u.email||'';await carregar()}
+}).catch(err=>{$('login').hidden=false;$('lmsg').className='msg err';$('lmsg').textContent='Não foi possível conectar ao Firebase. Confira o js/config.js e a sua internet.'});
+$('flogin').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('lmsg');m.className='msg';
+  if(!$('lemail').value||!$('lsenha').value){m.className='msg err';m.textContent='Informe e-mail e senha.';return}
+  $('bentrar').disabled=true;m.textContent='Entrando…';
+  try{await D.entrar($('lemail').value.trim(),$('lsenha').value);m.textContent=''}
+  catch(err){m.className='msg err';m.textContent=/invalid|wrong|not-found|credential/i.test(err.code||err.message)?'E-mail ou senha incorretos.':/too-many/i.test(err.code||'')?'Muitas tentativas. Aguarde alguns minutos.':err.message}
+  $('bentrar').disabled=false;
+});
+$('esqueci').addEventListener('click',async e=>{
+  e.preventDefault();const m=$('lmsg'),em=$('lemail').value.trim();
+  if(!em){m.className='msg err';m.textContent='Digite seu e-mail acima e toque de novo em Esqueci a senha.';return}
+  try{await D.recuperarSenha(em);m.className='msg';m.textContent=D.DEMO?'No modo demonstração a senha é demo.':'Enviamos um link de redefinição para o seu e-mail.'}catch(err){m.className='msg err';m.textContent='Não foi possível enviar o e-mail.'}
+});
+$('bsair').onclick=()=>D.sair();
+
+// ---- abas ----
+function aba(t){$('tb-ped').setAttribute('aria-selected',t==='ped');$('tb-fin').setAttribute('aria-selected',t==='fin');$('v-ped').hidden=t!=='ped';$('v-fin').hidden=t!=='fin';try{sessionStorage.setItem('ce-aba',t)}catch(e){}}
+$('tb-ped').onclick=()=>aba('ped');$('tb-fin').onclick=()=>aba('fin');
+try{if(sessionStorage.getItem('ce-aba')==='fin')aba('fin')}catch(e){}
+
+async function carregar(){
+  $('pmsg').textContent='Carregando…';
+  try{[pedidos,lancs]=await Promise.all([D.listarPedidos(),D.listarLancamentos()]);$('pmsg').textContent=''}
+  catch(err){$('pmsg').className='msg err';$('pmsg').textContent=/permission/i.test(err.code||err.message)?'Este e-mail não tem permissão de administrador. Confira o e-mail nas regras do Firestore.':'Não foi possível carregar os dados: '+err.message}
+  renderPed();renderFin();
+}
+
+// ---- pedidos ----
+const receber=p=>Math.max(0,(+p.valorFinal||0)-(+p.valorPago||0));
+function renderPed(){
+  const at=pedidos.filter(p=>ATIVO(p.status));
+  const k=[['Novos',pedidos.filter(p=>['Recebido','Em análise'].includes(p.status)).length,'Recebidos e em análise'],
+    ['Em produção',pedidos.filter(p=>['Em produção','Acabamento'].includes(p.status)).length,'Impressão e acabamento'],
+    ['Prontos',pedidos.filter(p=>['Pronto','Enviado'].includes(p.status)).length,'Aguardando retirada ou entrega'],
+    ['A receber',brl0(at.concat(pedidos.filter(p=>p.status==='Entregue')).reduce((s,p)=>s+receber(p),0)),'Saldo dos pedidos não cancelados']];
+  $('kped').innerHTML=k.map(x=>`<div class="kpi"><span class="k">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
+  const chips=['Ativos','Todos',...D.STATUS];
+  $('chips').innerHTML=chips.map(c=>{const n=c==='Ativos'?at.length:c==='Todos'?pedidos.length:pedidos.filter(p=>p.status===c).length;return `<button type="button" data-c="${c}" aria-pressed="${c===filtro}">${c} · ${n}</button>`}).join('');
+  const q=$('busca').value.trim().toLowerCase();
+  const lst=pedidos.filter(p=>(filtro==='Todos'||(filtro==='Ativos'?ATIVO(p.status):p.status===filtro))&&(!q||[p.num,p.nome,p.peca,p.fone,p.email].join(' ').toLowerCase().includes(q)));
+  const tb=$('tped');tb.textContent='';
+  if(!lst.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${pedidos.length?'Nenhum pedido neste filtro.':'Nenhum pedido ainda. Os pedidos enviados pelo site aparecem aqui.'}</td></tr>`;return}
+  for(const p of lst){
+    const tr=document.createElement('tr');tr.className='click';tr.tabIndex=0;
+    const cel=(l,html,cls)=>{const td=document.createElement('td');td.dataset.l=l;if(cls)td.className=cls;td.append(...html);tr.append(td)};
+    const t=(s,tag='span')=>{const e=document.createElement(tag);e.textContent=s;return e};
+    cel('Pedido',[t(p.num,'b'),t(`${p.tipo||'Pedido'} · ${dmy(p.criadoEm)}`,'small')]);
+    cel('Cliente',[t(p.nome||'-','b'),t(p.fone||'','small')]);
+    cel('Peça',[t(p.peca||'-'),t((p.qtd>1?p.qtd+' un. · ':'')+(p.acabamento||''),'small')]);
+    const bd=t(p.status,'span');bd.className='badge';bd.style.setProperty('--c',COR[p.status]||'');cel('Status',[bd]);
+    cel('Previsão',[t(dmy(p.previsao))]);
+    cel('Valor',[t(p.valorFinal?brl(p.valorFinal):p.valorEstimado?'≈ '+brl0(p.valorEstimado):'-')],'num');
+    const r=receber(p);cel('A receber',[t(r?brl(r):'-')],'num');
+    tr.onclick=()=>abrir(p);tr.onkeydown=e=>{if(e.key==='Enter')abrir(p)};
+    tb.append(tr);
+  }
+  $('nums').innerHTML=pedidos.map(p=>`<option value="${p.num.replace(/"/g,'')}">`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){filtro=b.dataset.c;renderPed()}});
+$('busca').addEventListener('input',renderPed);
+
+// ---- ficha do pedido ----
+$('p-status').innerHTML=D.STATUS.map(s=>`<option>${s}</option>`).join('');
+$('pcampos').innerHTML=CAMPOS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="g2">${fs.map(([id,l,t])=>t==='textarea'?`<label style="grid-column:1/-1">${l}<textarea id="p-${id}"></textarea></label>`:`<label>${l}<input id="p-${id}" type="${t==='list'?'text':t||'text'}"${t==='list'?' list="lpecas"':''}${t==='number'?' min="1"':''}></label>`).join('')}</div></fieldset>`).join('')+`<datalist id="lpecas">${PECAS.map(p=>`<option value="${p}">`).join('')}</datalist>`;
+function abrir(p){
+  novo=!p;atual=p?structuredClone(p):{num:'',tipo:'Pedido',status:'Em análise',qtd:1,valorEstimado:0,valorFinal:0,valorPago:0,historico:[],criadoEm:''};
+  $('dtit').textContent=novo?'Novo pedido':`${atual.num} · ${atual.nome||''}`;
+  $('p-status').value=atual.status;$('p-previsao').value=atual.previsao||'';
+  $('p-valorFinal').value=fmtIn(atual.valorFinal);$('p-valorPago').value=fmtIn(atual.valorPago);$('p-notas').value=atual.notas||'';$('p-pag').value='';
+  for(const [,fs] of CAMPOS)for(const [id] of fs)$('p-'+id).value=atual[id]??'';
+  $('p-est').textContent=atual.valorEstimado?brl(atual.valorEstimado):'-';
+  $('bpag').disabled=novo;$('dmsg').textContent='';
+  hist();saldo();wa();
+  $('shade').hidden=false;$('drawer').hidden=false;$('p-status').focus();
+}
+function hist(){const ul=$('phist');ul.textContent='';const h=[...(atual.historico||[])].reverse();if(!h.length){const li=document.createElement('li');li.textContent='Sem movimentações ainda.';ul.append(li)}for(const x of h){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=x.status;b.className='k';b.textContent=new Date(x.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});li.append(a,b);ul.append(li)}}
+function saldo(){$('p-saldo').textContent=brl(Math.max(0,num($('p-valorFinal').value)-num($('p-valorPago').value)))}
+function wa(){
+  let f=$('p-fone').value.replace(/\D/g,'');if(f.length>=10&&f.length<=11)f='55'+f;
+  const st=$('p-status').value,prev=$('p-previsao').value,nome=($('p-nome').value.trim().split(' ')[0])||'';
+  const site=location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'');
+  const txt=`Olá${nome?', '+nome:''}! Aqui é da Cota Escala Ateliê.\nAtualização do seu pedido *${atual.num||''}*: *${st}*.\n${D.STATUS_TXT[st]||''}${prev?`\nPrevisão de entrega: ${dmy(prev)}.`:''}${atual.num?`\n\nAcompanhe em ${site}#acompanhar com o número do pedido e os 4 últimos dígitos do seu telefone.`:''}`;
+  const a=$('bwa');a.href=f.length>=12?`https://wa.me/${f}?text=${encodeURIComponent(txt)}`:'#';a.setAttribute('aria-disabled',f.length<12||novo?'true':'false');a.style.opacity=f.length<12||novo?.5:1;
+}
+$('fped').addEventListener('input',e=>{if(['p-valorFinal','p-valorPago'].includes(e.target.id))saldo();wa()});
+$('fped').addEventListener('submit',e=>e.preventDefault());
+$('bwa').addEventListener('click',e=>{if($('bwa').getAttribute('aria-disabled')==='true'){e.preventDefault();$('dmsg').textContent=novo?'Salve o pedido antes de avisar a cliente.':'Informe o WhatsApp da cliente com DDD.'}});
+function fechar(){$('shade').hidden=true;$('drawer').hidden=true;atual=null}
+$('dfechar').onclick=fechar;$('shade').onclick=fechar;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)fechar()});
+$('bnovo').onclick=()=>abrir(null);
+function ler(){
+  const p={...atual};
+  for(const [,fs] of CAMPOS)for(const [id,,t] of fs){const v=$('p-'+id).value;p[id]=t==='number'?Math.max(1,parseInt(v)||1):v.trim()}
+  const st=$('p-status').value;
+  if(st!==atual.status||!p.historico?.length)p.historico=[...(p.historico||[]),{status:st,em:D.agora()}];
+  Object.assign(p,{status:st,previsao:$('p-previsao').value,valorFinal:num($('p-valorFinal').value),valorPago:num($('p-valorPago').value),notas:$('p-notas').value.trim()});
+  return p;
+}
+async function gravarPedido(p){
+  if(novo){p.num=D.novoNumero();p.criadoEm=D.agora();p.tipo='Pedido';p.valorEstimado=0}
+  const s=await D.salvarPedido(p,novo);
+  if(novo)pedidos.unshift(s);else pedidos=pedidos.map(x=>x.num===s.num?s:x);
+  novo=false;atual=structuredClone(s);
+  $('dtit').textContent=`${s.num} · ${s.nome||''}`;$('bpag').disabled=false;hist();wa();renderPed();renderFin();
+}
+$('bsalvar').onclick=async()=>{
+  if(!$('p-nome').value.trim()){$('dmsg').className='msg err';$('dmsg').textContent='Informe o nome da cliente.';$('p-nome').focus();return}
+  if($('p-fone').value.replace(/\D/g,'').length<4){$('dmsg').className='msg err';$('dmsg').textContent='Informe o WhatsApp da cliente: os 4 últimos dígitos são usados no acompanhamento.';$('p-fone').focus();return}
+  $('bsalvar').disabled=true;$('dmsg').className='msg';$('dmsg').textContent='Salvando…';
+  try{await gravarPedido(ler());$('dmsg').textContent='Salvo. A cliente já vê o novo status no site.'}
+  catch(err){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível salvar: '+err.message}
+  $('bsalvar').disabled=false;
+};
+$('bpag').onclick=async()=>{
+  const v=num($('p-pag').value);if(v<=0){$('dmsg').className='msg err';$('dmsg').textContent='Informe o valor recebido.';return}
+  $('bpag').disabled=true;$('dmsg').className='msg';$('dmsg').textContent='Lançando…';
+  try{
+    const p=ler(),fin=+p.valorFinal||0;
+    const l=await D.salvarLancamento({tipo:'entrada',data:hoje(),descricao:`Pagamento ${p.peca||'pedido'} · ${p.nome||''}`.trim(),categoria:(p.valorPago===0&&fin&&v<fin)?'Sinal / entrada':'Venda',valor:v,pedido:p.num});
+    lancs.unshift(l);p.valorPago=+(p.valorPago+v).toFixed(2);
+    await gravarPedido(p);$('p-valorPago').value=fmtIn(p.valorPago);$('p-pag').value='';saldo();
+    $('dmsg').textContent=`${brl(v)} lançado no financeiro como entrada.`;
+  }catch(err){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível lançar: '+err.message}
+  $('bpag').disabled=false;
+};
+
+// ---- financeiro ----
+$('mes').value=hoje().slice(0,7);$('ldata').value=hoje();
+const tipoSel=()=>document.querySelector('input[name=tipo]:checked').value;
+function cats(){$('lcat').innerHTML=(tipoSel()==='entrada'?D.CAT_ENTRADA:D.CAT_SAIDA).map(c=>`<option>${c}</option>`).join('')}
+cats();document.querySelectorAll('input[name=tipo]').forEach(r=>r.onchange=cats);
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function renderFin(){
+  const m=$('mes').value||hoje().slice(0,7),doMes=lancs.filter(l=>String(l.data).startsWith(m));
+  const ent=doMes.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+(+l.valor||0),0),sai=doMes.filter(l=>l.tipo==='saida').reduce((s,l)=>s+(+l.valor||0),0);
+  const arec=pedidos.filter(p=>p.status!=='Cancelado').reduce((s,p)=>s+receber(p),0);
+  const [a,mm]=m.split('-');
+  $('kfin').innerHTML=[['Entradas',brl(ent),'pos',`${MESES[+mm-1]}/${a}`],['Saídas',brl(sai),'neg',`${doMes.filter(l=>l.tipo==='saida').length} lançamentos`],['Saldo do mês',brl(ent-sai),ent-sai>=0?'pos':'neg',ent?`Margem de ${Math.round((ent-sai)/ent*100)}%`:'Sem entradas no mês'],['A receber',brl(arec),'','Pedidos com saldo em aberto']]
+    .map(x=>`<div class="kpi"><span class="k">${x[0]}</span><b class="${x[2]}">${x[1]}</b><small>${x[3]}</small></div>`).join('');
+  const porCat={};for(const l of doMes.filter(l=>l.tipo==='saida'))porCat[l.categoria]=(porCat[l.categoria]||0)+(+l.valor||0);
+  const cs=Object.entries(porCat).sort((x,y)=>y[1]-x[1]),mx=cs[0]?.[1]||1;
+  const bc=$('bcat');bc.textContent='';
+  if(!cs.length)bc.innerHTML='<p class="msg">Nenhuma saída neste mês.</p>';
+  for(const [c,v] of cs){const d=document.createElement('div');d.className='bar';const n=document.createElement('span');n.textContent=c;const t=document.createElement('span');t.className='t';const i=document.createElement('i');i.style.width=(v/mx*100)+'%';t.append(i);const val=document.createElement('span');val.className='num';val.textContent=brl0(v);d.append(n,t,val);bc.append(d)}
+  const meses=[];const base=new Date(+a,+mm-1,1);for(let k=5;k>=0;k--){const d=new Date(base.getFullYear(),base.getMonth()-k,1);meses.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
+  const tot=meses.map(x=>{const L=lancs.filter(l=>String(l.data).startsWith(x));return[x,L.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+(+l.valor||0),0),L.filter(l=>l.tipo==='saida').reduce((s,l)=>s+(+l.valor||0),0)]});
+  const m6=Math.max(1,...tot.flatMap(t=>[t[1],t[2]]));
+  $('b6').innerHTML=tot.map(([x,e,s])=>`<div class="mes"><span>${MESES[+x.slice(5)-1]}</span><span class="t"><i class="e" style="width:${e/m6*100}%"></i><i class="s" style="width:${s/m6*100}%"></i></span><span class="num ${e-s>=0?'pos':'neg'}">${brl0(e-s)}</span></div>`).join('');
+  const tb=$('tlanc');tb.textContent='';
+  if(!doMes.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum lançamento neste mês.</td></tr>';return}
+  for(const l of doMes){
+    const tr=document.createElement('tr');
+    const td=(lb,s,cls)=>{const c=document.createElement('td');c.dataset.l=lb;if(cls)c.className=cls;c.textContent=s;tr.append(c);return c};
+    td('Data',dmy(l.data));td('Descrição',l.descricao);td('Categoria',l.categoria);td('Pedido',l.pedido||'');
+    td('Valor',(l.tipo==='saida'?'− ':'+ ')+brl(l.valor),'num '+(l.tipo==='saida'?'neg':'pos'));
+    const c=td('','');const b=document.createElement('button');b.type='button';b.className='btn sm ghost';b.textContent='Excluir';
+    b.onclick=async()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar?';setTimeout(()=>{b.dataset.ok='';b.textContent='Excluir'},3000);return}
+      try{await D.excluirLancamento(l.id);lancs=lancs.filter(x=>x.id!==l.id);renderFin()}catch(err){$('fmsg').className='msg err';$('fmsg').textContent='Não foi possível excluir: '+err.message}};
+    c.append(b);tb.append(tr);
+  }
+}
+$('mes').addEventListener('change',renderFin);
+$('flanc').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('fmsg'),v=num($('lvalor').value);
+  if(!$('ldesc').value.trim()||v<=0||!$('ldata').value){m.className='msg err';m.textContent='Preencha data, descrição e valor.';return}
+  m.className='msg';m.textContent='Salvando…';
+  try{const l=await D.salvarLancamento({tipo:tipoSel(),data:$('ldata').value,descricao:$('ldesc').value.trim(),categoria:$('lcat').value,valor:v,pedido:$('lped').value.trim()});
+    lancs.unshift(l);lancs.sort((x,y)=>String(y.data).localeCompare(String(x.data)));$('ldesc').value='';$('lvalor').value='';$('lped').value='';
+    if(!l.data.startsWith($('mes').value))$('mes').value=l.data.slice(0,7);
+    renderFin();m.textContent=`${l.tipo==='entrada'?'Entrada':'Saída'} de ${brl(l.valor)} adicionada.`}
+  catch(err){m.className='msg err';m.textContent='Não foi possível salvar: '+err.message}
+});
+$('bcsv').onclick=()=>{
+  const m=$('mes').value,rows=[['Data','Tipo','Descrição','Categoria','Pedido','Valor']].concat(lancs.filter(l=>String(l.data).startsWith(m)).map(l=>[dmy(l.data),l.tipo==='entrada'?'Entrada':'Saída',l.descricao,l.categoria,l.pedido||'',String((l.tipo==='saida'?-1:1)*l.valor).replace('.',',')]));
+  const csv='﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`financeiro-${m}.csv`;document.body.append(a);a.click();a.remove()}catch(err){}
+};
+}
+</script>
+</body>
+</html>

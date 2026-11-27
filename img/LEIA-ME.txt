@@ -1,0 +1,2 @@
+Coloque aqui as fotos das suas peças (JPG ou PNG, de preferência 1200 x 900 px).
+Depois, no index.html, procure VITRINE e preencha foto:'img/nome-do-arquivo.jpg' em cada item.

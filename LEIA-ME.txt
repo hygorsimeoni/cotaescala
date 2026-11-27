@@ -1,0 +1,63 @@
+SITE COTA ESCALA ATELIÊ — GUIA DE CONFIGURAÇÃO
+
+ARQUIVOS
+  index.html            site público (orçamento, acompanhamento do pedido, botão Entrar)
+  admin.html            painel com login: pedidos, status e financeiro
+  js/config.js          configuração do Firebase e número do WhatsApp
+  js/dados.js           comunicação com o Firebase (não precisa editar)
+  firestore.rules       regras de segurança do banco (colar no Firebase)
+  img/                  fotos das peças para a vitrine
+  opcional-google-drive arquivos para receber anexos no Drive (opcional, não suba para a hospedagem)
+
+Enquanto o js/config.js estiver vazio, site e painel funcionam em MODO DEMONSTRAÇÃO:
+dados de exemplo salvos apenas no navegador. Para entrar no painel de demonstração use
+qualquer e-mail e a senha demo.
+
+
+1. CRIAR O PROJETO NO FIREBASE (gratuito, plano Spark)
+   a) Acesse console.firebase.google.com com sua conta Google.
+   b) Clique em "Criar um projeto", dê o nome cotaescala e conclua (o Google Analytics pode ficar desativado).
+
+2. ATIVAR O LOGIN
+   a) No menu, abra Criação (Build) > Authentication > Vamos começar.
+   b) Em "Método de login", escolha E-mail/senha, ative e salve.
+   c) Na aba Usuários, clique em "Adicionar usuário" e cadastre o e-mail e a senha que você vai usar no painel.
+
+3. CRIAR O BANCO DE DADOS
+   a) No menu, abra Criação (Build) > Firestore Database > Criar banco de dados.
+   b) Local: southamerica-east1 (São Paulo). Modo: produção.
+   c) Abra a aba Regras, apague o conteúdo, cole todo o arquivo firestore.rules,
+      troque SEU-EMAIL@gmail.com pelo e-mail cadastrado no passo 2c e clique em Publicar.
+
+4. LIGAR O SITE AO FIREBASE
+   a) Clique na engrenagem > Configurações do projeto > Seus apps > ícone </> (Web).
+   b) Dê um apelido (site), registre o app e copie os valores de firebaseConfig.
+   c) Abra js/config.js num editor de texto e cole cada valor no campo correspondente
+      (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId). Salve.
+
+5. PUBLICAR NO GITHUB PAGES
+   a) github.com > New repository > nome: cotaescala > Public > Create.
+   b) Add file > Upload files > envie index.html, admin.html e as pastas js e img > Commit changes.
+      Não envie firestore.rules nem a pasta opcional-google-drive.
+   c) Settings > Pages > Branch: main, pasta / (root) > Save.
+   d) Em 1 ou 2 minutos o site fica em https://SEU-USUARIO.github.io/cotaescala/
+      e o painel em https://SEU-USUARIO.github.io/cotaescala/admin.html
+   e) No Firebase: Authentication > Configurações > Domínios autorizados > adicionar SEU-USUARIO.github.io
+
+6. TESTAR
+   a) Faça um orçamento no site e toque em Enviar pelo WhatsApp.
+   b) Entre no painel (botão Entrar no menu do site). O pedido aparece em Pedidos.
+   c) Mude o status, salve e consulte em "Acompanhar pedido" no site com o número e os 4 últimos dígitos.
+
+COMO USAR O PAINEL
+   Pedidos: clique num pedido para abrir a ficha. Altere status, previsão e valor final e clique em Salvar.
+   A cliente vê o novo status em "Acompanhar pedido". O botão "Avisar cliente no WhatsApp" abre a conversa
+   com a mensagem de atualização pronta. "Registrar pagamento" lança a entrada no financeiro e atualiza o saldo.
+   "Novo pedido" serve para encomendas que chegaram pelo Instagram ou pessoalmente.
+   Financeiro: registre entradas e saídas, veja o saldo do mês, os gastos por categoria, os últimos 6 meses
+   e exporte o mês em CSV (abre no Excel e no Google Planilhas).
+
+SEGURANÇA
+   O painel só mostra dados para o e-mail listado no firestore.rules. As clientes só conseguem criar pedidos
+   novos e consultar o próprio status (número + 4 dígitos). Nunca compartilhe sua senha do painel.
+   O conteúdo do js/config.js não é secreto: a proteção dos dados está nas regras do Firestore.
