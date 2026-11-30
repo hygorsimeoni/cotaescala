@@ -153,6 +153,19 @@ export async function salvarPedido(p, novo = false) {
 }
 async function criarPedidoAdmin(p) { return criarPedido(p); }
 
+export async function excluirPedido(p) {
+  if (DEMO) {
+    gravar('ce-demo-pedidos', ler('ce-demo-pedidos', []).filter(x => x.num !== p.num));
+    const r = { ...ler('ce-demo-rastreio', {}) }; delete r[p.rastreioId]; gravar('ce-demo-rastreio', r);
+    return;
+  }
+  const { db, F } = await fb();
+  const b = F.writeBatch(db);
+  b.delete(F.doc(db, 'pedidos', p.num));
+  if (p.rastreioId) b.delete(F.doc(db, 'rastreio', p.rastreioId));
+  await b.commit();
+}
+
 export async function listarLancamentos() {
   if (DEMO) { semente(); return [...ler('ce-demo-lanc', [])].sort((a, b) => b.data.localeCompare(a.data)); }
   const { db, F } = await fb();
