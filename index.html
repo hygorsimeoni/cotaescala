@@ -392,12 +392,26 @@ const WHATSAPP = '5511970840075'; // DDI + DDD + número, só dígitos
 const APPS_SCRIPT_URL = '';       // cole aqui a URL do Apps Script (termina em /exec); vazio = cliente anexa no WhatsApp
 const MAX_MB = 35;                // tamanho máximo por arquivo enviado ao Drive
 const MINIMO = 60;                // valor mínimo por pedido (R$)
-// modo 'p' = peça impressa (preço = fixo + valor por cm de altura); modo 'm' = maquete (preço por m² de base)
+// ---- CUSTOS DE PRODUÇÃO (peças impressas) — troque aqui quando os preços mudarem ----
+const CUSTOS = {
+  resinaLitro: 225,        // R$ por litro de resina
+  perda: 0.10,             // 10% a mais de resina para falhas e suportes
+  luvasCaixa: 50, paresCaixa: 50, paresPorImpressao: 2,
+  alcool5L: 80, alcoolPorImpressao: 100,   // R$ do galão de 5 L e ml usados por impressão
+  maquinaHora: 1.5,        // R$ por hora de impressora ligada (desgaste, energia, FEP/tela)
+  cmPorHora: 1.8,          // altura impressa por hora (cm)
+  maoDeObraHora: 35,       // R$ por hora do seu trabalho
+  margem: 0.30,            // lucro líquido desejado (30%)
+  taxas: 0.05              // reserva para taxas de cartão/plataforma (5%)
+};
+// Peças impressas: k = ml de resina por (altura² × largura); base/h = horas de trabalho (base + por cm de altura, por acabamento);
+// lote = peças por mesa de impressão; extraUn = material extra por unidade (ex.: argola); preparo = horas fixas por pedido.
+// Maquetes (modo 'm'): preço por m² de base.
 const CATS = [
-  {g:'Impressão 3D', id:'per',  m:'p', nome:'Personagem', d:'Action figure, boneco, miniatura de pessoa ou pet', fixo:70, cm:9, alt:15, larg:8},
-  {g:'Impressão 3D', id:'topo', m:'p', nome:'Topo de bolo', d:'Personagem, nome ou tema da festa', fixo:55, cm:6, alt:14, larg:16},
-  {g:'Impressão 3D', id:'brin', m:'p', nome:'Brinde / lembrancinha', d:'Chaveiros, mini figuras, peças para festas e empresas', fixo:8, cm:1.6, alt:5, larg:4},
-  {g:'Impressão 3D', id:'mini', m:'p', nome:'Miniatura decorativa', d:'Peça única para presente, coleção ou decoração', fixo:60, cm:7, alt:12, larg:10},
+  {g:'Impressão 3D', id:'per',  m:'p', nome:'Personagem', d:'Action figure, boneco, miniatura de pessoa ou pet', k:.0389, base:.5, h:{cru:.05,pin:.15,art:.32}, lote:1, alt:15, larg:8},
+  {g:'Impressão 3D', id:'topo', m:'p', nome:'Topo de bolo', d:'Peça em resina pintada, personagem, nome ou tema da festa', k:.01276, base:.75, h:{cru:.04,pin:.08,art:.22}, lote:1, alt:14, larg:16},
+  {g:'Impressão 3D', id:'brin', m:'p', nome:'Brinde / lembrancinha', d:'Chaveiros, mini figuras, peças para festas e empresas', k:.04, base:0, h:{cru:.01,pin:.03,art:.07}, lote:20, extraUn:.6, preparo:1, alt:5, larg:4},
+  {g:'Impressão 3D', id:'mini', m:'p', nome:'Miniatura decorativa', d:'Peça única para presente, coleção ou decoração', k:.0243, base:.4, h:{cru:.05,pin:.12,art:.28}, lote:1, alt:12, larg:10},
   {g:'Maquetes', id:'arq', m:'m', nome:'Maquete arquitetônica', d:'Casas, edifícios, fachadas', m2:2200},
   {g:'Maquetes', id:'int', m:'m', nome:'Maquete de interiores', d:'Ambientes com mobiliário em corte', m2:2600},
   {g:'Maquetes', id:'urb', m:'m', nome:'Urbanística / topográfica', d:'Terrenos, loteamentos, curvas de nível', m2:1500},
@@ -405,25 +419,25 @@ const CATS = [
 ];
 const ESCALAS = [['1:20',1.5],['1:25',1.4],['1:50',1.2],['1:75',1.1],['1:100',1],['1:200',.9],['1:500',.8],['1:1000',.75]];
 const ACAB = {
-  p:[{id:'cru', nome:'Sem pintura', d:'Impressão em uma cor, lixada', f:1},
-     {id:'pin', nome:'Pintura simples', d:'Cores base, sem sombreamento', f:1.5},
-     {id:'art', nome:'Pintura artística', d:'Sombras, degradês e detalhes à mão', f:2.2}],
+  p:[{id:'cru', nome:'Sem pintura', d:'Impressão em uma cor, lixada'},
+     {id:'pin', nome:'Pintura simples', d:'Cores base, sem sombreamento'},
+     {id:'art', nome:'Pintura artística', d:'Sombras, degradês e detalhes à mão'}],
   m:[{id:'b', nome:'Volumétrico', d:'Peças brancas, sem textura', f:1},
      {id:'d', nome:'Detalhado', d:'Cores, texturas e esquadrias', f:1.6},
      {id:'p', nome:'Premium', d:'Mobiliário, paisagismo e figuras', f:2.3}]
 };
 const EXTRAS = {
-  p:[{id:'nome', nome:'Nome ou texto personalizado', d:'Letras impressas e pintadas', v:25, un:true},
+  p:[{id:'nome', nome:'Nome ou texto personalizado', d:'Letras impressas e pintadas', v:20, un:true},
      {id:'base', nome:'Base ou pedestal', d:'Com nome, data ou logotipo', v:30, un:true},
      {id:'emb', nome:'Embalagem para presente', d:'Caixa com laço ou saquinho', v:12, un:true},
-     {id:'mod', nome:'Modelagem 3D do zero', d:'Para quem só tem a foto ou a ideia', v:180, un:false},
+     {id:'mod', nome:'Modelagem 3D do zero', d:'Para quem só tem a foto ou a ideia', v:200, un:false},
      {id:'esp', nome:'Espeto para bolo', d:'Haste segura para fixar no bolo', v:8, un:true}],
   m:[{id:'led', nome:'Iluminação em LED', d:'Interna e de paisagismo', v:280},
      {id:'cup', nome:'Cúpula de acrílico', d:'Calculada pela área da base', m2:650},
      {id:'base', nome:'Base em MDF laqueado', d:'Com plaqueta de identificação', v:160},
      {id:'veg', nome:'Vegetação e figuras humanas', d:'Árvores, carros e pessoas', v:150}]
 };
-const FAIXAS = [[100,.2],[50,.12],[20,.06]]; // desconto por quantidade em peças impressas
+const FAIXAS = [[100,.12],[50,.08],[20,.05]]; // desconto por quantidade em peças impressas
 const PRAZOS = [['Normal (10 a 20 dias)',0],['Prioritário (5 a 9 dias)',.25],['Urgente (até 4 dias)',.5]];
 const ARQ_OK = ['stl','skp','jpg','jpeg','png'];
 // ===================================
@@ -458,7 +472,7 @@ function setCat(fromUser){
     if(fromUser&&cm==='m'){$('larg').value=60;$('alt').value=20}
   }
   if(fromUser&&cm==='p'){$('alt').value=c.alt;$('larg').value=c.larg}
-  $('hint-qtd').textContent=cm==='p'?'Desconto automático a partir de 20 unidades (6%), 50 (12%) e 100 (20%).':'';
+  $('hint-qtd').textContent=cm==='p'?'Desconto automático: '+[...FAIXAS].reverse().map(f=>`a partir de ${f[0]} unidades, ${Math.round(f[1]*100)}%`).join('; ')+'.':'';
 }
 
 function calc(){
@@ -476,9 +490,15 @@ function calc(){
     if(pz[1]){lines.push([`Prazo ${pz[0].split(' ')[0].toLowerCase()} (+${pz[1]*100}%)`,un*pz[1]]);un*=1+pz[1]}
     tot=un*q;if(q>1)lines.push([`Quantidade × ${q}`,un*(q-1)]);
   }else{
-    const un=(cat.fixo+cat.cm*H*Math.max(1,L/H*.6))*ac.f;
+    const C=CUSTOS,div=1-C.margem-C.taxas,lote=cat.lote||1;
+    const consumo=(C.luvasCaixa/C.paresCaixa*C.paresPorImpressao+C.alcool5L/5000*C.alcoolPorImpressao)/lote;
+    const resina=cat.k*H*H*L*C.resinaLitro/1000*(1+C.perda);
+    const maquina=H/C.cmPorHora*C.maquinaHora/lote;
+    const horas=cat.base+(cat.h[ac.id]||0)*H;
+    const un=(resina+consumo+maquina+(cat.extraUn||0)+horas*C.maoDeObraHora)/div;
     lines.push([`${cat.nome}, ${ac.nome.toLowerCase()}`+(q>1?` (${q} × ${brl(un)})`:''),un*q]);
     tot=un*q;let fixos=0;
+    if(cat.preparo){const v=cat.preparo*C.maoDeObraHora/div;lines.push(['Preparo do lote (arte e mesa de impressão)',v]);fixos+=v}
     for(const e of ext){if(e.un){lines.push([e.nome+(q>1?` (${q} ×)`:''),e.v*q]);tot+=e.v*q}else{lines.push([e.nome,e.v]);fixos+=e.v}}
     const fx=FAIXAS.find(f=>q>=f[0]);if(fx){lines.push([`Desconto por quantidade (${fx[1]*100}%)`,-tot*fx[1]]);tot*=1-fx[1]}
     tot+=fixos;
