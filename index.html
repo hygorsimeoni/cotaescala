@@ -650,6 +650,7 @@ async function registrar(r){
     peca:r.cat.nome,tamanho:r.cat.m==='m'?`${r.L} × ${r.P} × ${r.H} cm (escala ${r.es[0]})`:`${r.H} × ${r.L} cm`,acabamento:r.ac.nome,adicionais:r.ext.map(e=>e.nome).join(', '),
     qtd:r.q,prazo:r.pz[0],dataDesejada:v('data'),ocasiao:v('final'),obs:v('obs').slice(0,3900),arquivos:arquivos.map(a=>a.f.name).join('\n'),
     valorEstimado:r.tot,valorFinal:0,valorPago:0,previsao:'',notas:'',historico:[{status:'Recebido',em}]};
+  const LIM={nome:120,fone:30,email:120,doc:30,endereco:300,pagamento:120,obs:3900,arquivos:2900,adicionais:400,ocasiao:80};for(const k in LIM)p[k]=String(p[k]||'').slice(0,LIM[k]);
   try{await window.CE_DB.criarPedido(p);try{localStorage.setItem('ce-ultimo',JSON.stringify({num,f4:p.fone.replace(/\D/g,'').slice(-4)}))}catch(e){}window.dispatchEvent(new Event('ce-pedido'))}
   catch(err){salvo=false;console.warn('Pedido não registrado no sistema',err)}
 }
@@ -701,7 +702,7 @@ document.getElementById('ano').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-import * as D from './js/dados.js';
+import * as D from './js/dados.js?v=20261130';
 window.CE_DB=D;
 {
 const $=id=>document.getElementById(id);
