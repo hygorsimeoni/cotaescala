@@ -76,6 +76,10 @@ function semente() {
     L('l8', 'saida', 40, 'Resina 1 L', 'Filamento e resina', 190),
     L('l9', 'entrada', 38, 'Venda brindes empresa', 'Venda', 980)
   ]);
+  gravar('ce-demo-cupons', [
+    { codigo: 'BEMVINDO10', tipo: 'percentual', valor: 10, ativo: true, validade: '', usoMax: 0, usos: 3, minimo: 0, descricao: 'Primeira compra', criadoEm: dia(30) },
+    { codigo: 'NATAL20', tipo: 'valor', valor: 20, ativo: true, validade: ymd(-25), usoMax: 50, usos: 12, minimo: 150, descricao: 'Campanha de Natal', criadoEm: dia(5) }
+  ]);
   gravar('ce-demo-ok', true);
 }
 
@@ -88,12 +92,14 @@ export async function criarPedido(p) {
     semente();
     gravar('ce-demo-pedidos', [p, ...ler('ce-demo-pedidos', []).filter(x => x.num !== p.num)]);
     gravar('ce-demo-rastreio', { ...ler('ce-demo-rastreio', {}), [p.rastreioId]: r });
+    if (p.cupom) gravar('ce-demo-cupons', ler('ce-demo-cupons', []).map(c => c.codigo === p.cupom ? { ...c, usos: (c.usos || 0) + 1 } : c));
     return p;
   }
   const { db, F } = await fb();
   const b = F.writeBatch(db);
   b.set(F.doc(db, 'pedidos', p.num), p);
   b.set(F.doc(db, 'rastreio', p.rastreioId), r);
+  if (p.cupom) b.update(F.doc(db, 'cupons', p.cupom), { usos: F.increment(1) });
   await b.commit();
   return p;
 }
@@ -187,4 +193,42 @@ export async function excluirLancamento(id) {
   const { db, F } = await fb();
   await F.deleteDoc(F.doc(db, 'lancamentos', id));
 }
-export function zerarDemo() { for (const k of ['ce-demo-ok', 'ce-demo-pedidos', 'ce-demo-rastreio', 'ce-demo-lanc']) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } }
+// ---------- Cupons ----------
+export const normCupom = c => String(c || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+// situação do cupom: 'ok' | 'pausado' | 'expirado' | 'esgotado'
+export function situacaoCupom(c) {
+  if (!c.ativo) return 'pausado';
+  if (c.validade && c.validade < hojeISO()) return 'expirado';
+  if (c.usoMax > 0 && (c.usos || 0) >= c.usoMax) return 'esgotado';
+  return 'ok';
+}
+export async function buscarCupom(codigo) {
+  const id = normCupom(codigo); if (!id) return null;
+  if (DEMO) { semente(); return ler('ce-demo-cupons', []).find(c => c.codigo === id) || null; }
+  const { db, F } = await fb();
+  const s = await F.getDoc(F.doc(db, 'cupons', id));
+  return s.exists() ? s.data() : null;
+}
+export async function listarCupons() {
+  if (DEMO) { semente(); return [...ler('ce-demo-cupons', [])].sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm))); }
+  const { db, F } = await fb();
+  const s = await F.getDocs(F.collection(db, 'cupons'));
+  return s.docs.map(d => d.data()).sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)));
+}
+export async function salvarCupom(c) {
+  const dado = { codigo: normCupom(c.codigo), tipo: c.tipo === 'valor' ? 'valor' : 'percentual', valor: +c.valor || 0, ativo: !!c.ativo,
+    validade: c.validade || '', usoMax: Math.max(0, parseInt(c.usoMax) || 0), usos: Math.max(0, parseInt(c.usos) || 0), minimo: +c.minimo || 0,
+    descricao: String(c.descricao || '').slice(0, 120), criadoEm: c.criadoEm || agora() };
+  if (DEMO) { gravar('ce-demo-cupons', [dado, ...ler('ce-demo-cupons', []).filter(x => x.codigo !== dado.codigo)]); return dado; }
+  const { db, F } = await fb();
+  await F.setDoc(F.doc(db, 'cupons', dado.codigo), dado);
+  return dado;
+}
+export async function excluirCupom(codigo) {
+  if (DEMO) { gravar('ce-demo-cupons', ler('ce-demo-cupons', []).filter(x => x.codigo !== codigo)); return; }
+  const { db, F } = await fb();
+  await F.deleteDoc(F.doc(db, 'cupons', codigo));
+}
+
+export function zerarDemo() { for (const k of ['ce-demo-ok', 'ce-demo-pedidos', 'ce-demo-rastreio', 'ce-demo-lanc', 'ce-demo-cupons']) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } }

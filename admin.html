@@ -99,6 +99,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 .pixqr code{display:block;font-size:12px;line-height:1.4;word-break:break-all;color:var(--mute);max-height:5.6em;overflow:auto}
 .pixqr b{font-size:20px}
 @media(max-width:480px){.pixqr{grid-template-columns:minmax(0,1fr)}.pixqr .qr{max-width:200px}}
+.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
 .hist li{display:flex;justify-content:space-between;gap:10px;border-left:3px solid var(--line);padding-left:10px}
 .hist li:first-child{border-color:var(--acc)}
@@ -150,7 +151,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 <div id="app" hidden>
   <header class="top"><div class="in">
     <a class="logo" href="index.html" title="Abrir o site"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg></a>
-    <div class="tabs" role="tablist"><button role="tab" id="tb-ped" aria-selected="true">Pedidos</button><button role="tab" id="tb-fin" aria-selected="false">Financeiro</button></div>
+    <div class="tabs" role="tablist"><button role="tab" id="tb-ped" aria-selected="true">Pedidos</button><button role="tab" id="tb-fin" aria-selected="false">Financeiro</button><button role="tab" id="tb-cup" aria-selected="false">Cupons</button></div>
     <div class="who"><span id="uemail"></span><button class="btn sm" id="bsair">Sair</button></div>
   </div></header>
 
@@ -162,6 +163,32 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
       <div class="chips" id="chips"></div>
       <div class="box scroll" style="padding:0"><table class="stack"><thead><tr><th>Pedido</th><th>Cliente</th><th>Peça</th><th>Status</th><th>Previsão</th><th class="num">Valor</th><th class="num">A receber</th></tr></thead><tbody id="tped"></tbody></table></div>
       <p class="msg" id="pmsg"></p>
+    </section>
+
+    <section id="v-cup" hidden>
+      <div class="head"><h1>Cupons de desconto</h1></div>
+      <div class="fgrid">
+        <form class="box" id="fcup" novalidate style="display:grid;gap:12px">
+          <h2 id="cuptit">Novo cupom</h2>
+          <div class="g2"><label>Código<input id="c-codigo" autocapitalize="characters" maxlength="20" placeholder="Ex.: NATAL10"></label>
+            <label>Tipo de desconto<select id="c-tipo"><option value="percentual">Porcentagem (%)</option><option value="valor">Valor fixo (R$)</option></select></label></div>
+          <div class="g2"><label><span id="c-vlab">Desconto (%)</span><input id="c-valor" inputmode="decimal" placeholder="10"></label>
+            <label>Válido até<input type="date" id="c-validade"></label></div>
+          <div class="g2"><label>Limite de usos<input id="c-usoMax" inputmode="numeric" placeholder="0 = sem limite"></label>
+            <label>Pedido mínimo (R$)<input id="c-minimo" inputmode="decimal" placeholder="0 = qualquer valor"></label></div>
+          <label>Descrição (só você vê)<input id="c-desc" maxlength="120" placeholder="Ex.: Campanha de Natal no Instagram"></label>
+          <div class="tipo"><label><input type="checkbox" id="c-ativo" checked style="accent-color:var(--acc)">Cupom ativo</label></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" id="bcup" style="flex:1">Criar cupom</button><button type="button" class="btn" id="bcupnovo" hidden>Cancelar edição</button></div>
+          <p class="msg" id="cmsg" role="alert"></p>
+        </form>
+        <div class="box">
+          <h2>Como funciona</h2>
+          <p class="msg" style="min-height:0">A cliente digita o código no orçamento do site e o desconto aparece na hora. O cupom vai junto no pedido, e cada uso é contado aqui.</p>
+          <p class="msg" style="min-height:0;margin-top:10px">Para divulgar no Instagram, use o botão <b>Copiar link</b>: o link abre o site com o cupom já aplicado.</p>
+          <p class="msg" style="min-height:0;margin-top:10px">Pausar desativa o cupom sem apagar o histórico. Cupom vencido ou que atingiu o limite para de funcionar sozinho.</p>
+        </div>
+      </div>
+      <div class="box scroll" style="padding:0"><table class="stack"><thead><tr><th>Código</th><th>Desconto</th><th>Regras</th><th class="num">Usos</th><th>Situação</th><th></th></tr></thead><tbody id="tcup"></tbody></table></div>
     </section>
 
     <section id="v-fin" hidden>
@@ -214,7 +241,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 </aside>
 
 <script type="module">
-import * as D from './js/dados.js?v=20261201';
+import * as D from './js/dados.js?v=20261202';
 import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
 {
 const $=id=>document.getElementById(id);
@@ -233,7 +260,7 @@ const CAMPOS=[
  ['Entrega e pagamento',[['entrega','Entrega'],['endereco','Endereço'],['pagamento','Forma de pagamento']]],
  ['Descrição e arquivos',[['obs','Descrição da cliente','textarea'],['arquivos','Arquivos recebidos','textarea']]]
 ];
-let pedidos=[],lancs=[],filtro='Ativos',atual=null,novo=false,user=null;
+let pedidos=[],lancs=[],cupons=[],filtro='Ativos',atual=null,novo=false,user=null;
 
 if(D.DEMO)$('demo').hidden=false;
 $('zerar').onclick=()=>{D.zerarDemo();location.reload()};
@@ -259,15 +286,15 @@ $('esqueci').addEventListener('click',async e=>{
 $('bsair').onclick=()=>D.sair();
 
 // ---- abas ----
-function aba(t){$('tb-ped').setAttribute('aria-selected',t==='ped');$('tb-fin').setAttribute('aria-selected',t==='fin');$('v-ped').hidden=t!=='ped';$('v-fin').hidden=t!=='fin';try{sessionStorage.setItem('ce-aba',t)}catch(e){}}
-$('tb-ped').onclick=()=>aba('ped');$('tb-fin').onclick=()=>aba('fin');
-try{if(sessionStorage.getItem('ce-aba')==='fin')aba('fin')}catch(e){}
+function aba(t){for(const x of ['ped','fin','cup']){$('tb-'+x).setAttribute('aria-selected',t===x);$('v-'+x).hidden=t!==x}try{sessionStorage.setItem('ce-aba',t)}catch(e){}}
+$('tb-ped').onclick=()=>aba('ped');$('tb-fin').onclick=()=>aba('fin');$('tb-cup').onclick=()=>aba('cup');
+try{const a=sessionStorage.getItem('ce-aba');if(a==='fin'||a==='cup')aba(a)}catch(e){}
 
 async function carregar(){
   $('pmsg').textContent='Carregando…';
-  try{[pedidos,lancs]=await Promise.all([D.listarPedidos(),D.listarLancamentos()]);$('pmsg').textContent=''}
+  try{[pedidos,lancs,cupons]=await Promise.all([D.listarPedidos(),D.listarLancamentos(),D.listarCupons()]);$('pmsg').textContent=''}
   catch(err){$('pmsg').className='msg err';$('pmsg').textContent=/permission/i.test(err.code||err.message)?'Este e-mail não tem permissão de administrador. Confira o e-mail nas regras do Firestore.':'Não foi possível carregar os dados: '+err.message}
-  renderPed();renderFin();
+  renderPed();renderFin();renderCup();
 }
 
 // ---- pedidos ----
@@ -313,7 +340,7 @@ function abrir(p){
   $('p-status').value=atual.status;$('p-previsao').value=atual.previsao||'';
   $('p-valorFinal').value=fmtIn(atual.valorFinal);$('p-valorPago').value=fmtIn(atual.valorPago);$('p-notas').value=atual.notas||'';$('p-pag').value='';
   for(const [,fs] of CAMPOS)for(const [id] of fs)$('p-'+id).value=atual[id]??'';
-  $('p-est').textContent=atual.valorEstimado?brl(atual.valorEstimado):'-';
+  $('p-est').textContent=(atual.valorEstimado?brl(atual.valorEstimado):'-')+(atual.cupom?` · cupom ${atual.cupom} (−${brl(atual.desconto)})`:'');
   $('p-pixTipo').value=atual.pixTipo||'';$('p-pixValor').value=fmtIn(atual.pixValor);pix();
   $('bpag').disabled=novo;$('dmsg').textContent='';
   $('bdel').hidden=novo;delReset();
@@ -397,6 +424,50 @@ $('bpag').onclick=async()=>{
   }catch(err){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível lançar: '+err.message}
   $('bpag').disabled=false;
 };
+
+// ---- cupons ----
+let cupEdit=null;
+const SIT={ok:['Ativo','#0b8a66'],pausado:['Pausado','#7d848b'],expirado:['Vencido','#b3261e'],esgotado:['Esgotado','#c98a00']};
+const siteURL=()=>location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'');
+function cupForm(c){cupEdit=c?c.codigo:null;$('cuptit').textContent=c?'Editar cupom '+c.codigo:'Novo cupom';$('bcup').textContent=c?'Salvar alterações':'Criar cupom';$('bcupnovo').hidden=!c;
+  $('c-codigo').value=c?.codigo||'';$('c-codigo').disabled=!!c;$('c-tipo').value=c?.tipo||'percentual';$('c-valor').value=c?fmtIn(c.valor):'';$('c-validade').value=c?.validade||'';
+  $('c-usoMax').value=c?.usoMax||'';$('c-minimo').value=c?.minimo?fmtIn(c.minimo):'';$('c-desc').value=c?.descricao||'';$('c-ativo').checked=c?!!c.ativo:true;vlab();$('cmsg').textContent=''}
+function vlab(){$('c-vlab').textContent=$('c-tipo').value==='valor'?'Desconto (R$)':'Desconto (%)'}
+$('c-tipo').onchange=vlab;$('bcupnovo').onclick=()=>cupForm(null);
+$('c-codigo').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=D.normCupom(e.target.value);try{e.target.setSelectionRange(p,p)}catch(x){}});
+$('fcup').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('cmsg');m.className='msg err';
+  const codigo=D.normCupom($('c-codigo').value),tipo=$('c-tipo').value,valor=num($('c-valor').value);
+  if(codigo.length<2){m.textContent='O código precisa ter pelo menos 2 letras ou números.';return}
+  if(valor<=0){m.textContent='Informe o valor do desconto.';return}
+  if(tipo==='percentual'&&valor>=100){m.textContent='A porcentagem precisa ser menor que 100%.';return}
+  if(!cupEdit&&cupons.some(c=>c.codigo===codigo)){m.textContent='Já existe um cupom com esse código.';return}
+  const antigo=cupons.find(c=>c.codigo===cupEdit)||{};
+  m.className='msg';m.textContent='Salvando…';
+  try{const c=await D.salvarCupom({...antigo,codigo,tipo,valor,validade:$('c-validade').value,usoMax:$('c-usoMax').value,minimo:num($('c-minimo').value),descricao:$('c-desc').value.trim(),ativo:$('c-ativo').checked});
+    cupons=[c,...cupons.filter(x=>x.codigo!==c.codigo)];renderCup();cupForm(null);m.textContent=`Cupom ${c.codigo} salvo.`}
+  catch(err){m.className='msg err';m.textContent='Não foi possível salvar: '+err.message}
+});
+function renderCup(){
+  const tb=$('tcup');tb.textContent='';
+  if(!cupons.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum cupom criado ainda.</td></tr>';return}
+  for(const c of cupons){
+    const tr=document.createElement('tr');const td=(l,t,cls)=>{const x=document.createElement('td');x.dataset.l=l;if(cls)x.className=cls;if(t!=null)x.textContent=t;tr.append(x);return x};
+    const a=td('Código');const b=document.createElement('b');b.textContent=c.codigo;a.append(b);if(c.descricao){const s=document.createElement('small');s.textContent=c.descricao;a.append(s)}
+    td('Desconto',c.tipo==='valor'?brl(c.valor):`${String(c.valor).replace('.',',')}%`);
+    td('Regras',[c.validade?'até '+dmy(c.validade):'sem validade',c.minimo?'mín. '+brl0(c.minimo):'',c.usoMax?'limite '+c.usoMax:''].filter(Boolean).join(' · '));
+    td('Usos',String(c.usos||0)+(c.usoMax?' / '+c.usoMax:''),'num');
+    const st=D.situacaoCupom(c),bd=document.createElement('span');bd.className='badge';bd.textContent=SIT[st][0];bd.style.setProperty('--c',SIT[st][1]);td('Situação').append(bd);
+    const ac=td('');const w=document.createElement('div');w.className='acts';ac.append(w);
+    const bt=(t,f)=>{const x=document.createElement('button');x.type='button';x.className='btn sm ghost';x.textContent=t;x.onclick=()=>f(x);w.append(x);return x};
+    bt('Copiar link',async x=>{try{await navigator.clipboard.writeText(`${siteURL()}?cupom=${c.codigo}#orcamento`);x.textContent='Copiado!'}catch(e){x.textContent='Não copiou'}setTimeout(()=>x.textContent='Copiar link',2000)});
+    bt(c.ativo?'Pausar':'Ativar',async()=>{try{const n=await D.salvarCupom({...c,ativo:!c.ativo});cupons=cupons.map(x=>x.codigo===n.codigo?n:x);renderCup()}catch(e){$('cmsg').className='msg err';$('cmsg').textContent='Não foi possível alterar: '+e.message}});
+    bt('Editar',()=>{cupForm(c);$('fcup').scrollIntoView({behavior:'smooth',block:'start'})});
+    bt('Excluir',async x=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='Confirmar?';setTimeout(()=>{x.dataset.ok='';x.textContent='Excluir'},3000);return}
+      try{await D.excluirCupom(c.codigo);cupons=cupons.filter(y=>y.codigo!==c.codigo);renderCup()}catch(e){$('cmsg').className='msg err';$('cmsg').textContent='Não foi possível excluir: '+e.message}});
+    tb.append(tr);
+  }
+}
 
 // ---- financeiro ----
 $('mes').value=hoje().slice(0,7);$('ldata').value=hoje();

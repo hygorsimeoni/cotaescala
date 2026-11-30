@@ -66,7 +66,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .stamp>div:nth-child(odd){border-right:1px solid var(--line)}
 .stamp .k{font:600 12px "Archivo Narrow",sans-serif;color:var(--mute);display:block}
 .stamp .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.total,.lines,.actions{grid-column:1/-1;border-right:0!important}
+.total,.lines,.actions,.cupom{grid-column:1/-1;border-right:0!important}
+.cupom{display:grid;gap:6px}.crow{display:flex;gap:8px}.crow input{min-height:44px;text-transform:uppercase}.crow .btn{min-height:44px}
+.cupom .msg.ok{color:#0b8a66}
 .total .v{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.1}
 .lines{font-size:14px}
 .lines div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
@@ -335,6 +337,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
     <div><span class="k">Acabamento</span><span class="v" id="s-acab">-</span></div>
     <div><span class="k" id="s-numk">Orçamento nº</span><span class="v" id="s-num">-</span></div>
     <div class="lines" id="lines"></div>
+    <div class="cupom"><label for="cupin" class="k">Cupom de desconto</label><div class="crow"><input id="cupin" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Digite o código"><button type="button" class="btn" id="cupbt">Aplicar</button></div><p class="msg" id="cupmsg" role="status"></p></div>
     <div class="total"><span class="k">Valor estimado</span><span class="v" id="s-total">R$ 0</span></div>
     <div class="actions">
       <a class="btn main" id="wa" href="#" target="_blank" rel="noopener">Enviar orçamento pelo WhatsApp</a>
@@ -451,7 +454,7 @@ $('cats').innerHTML=CATS.map((o,i)=>(o.g!==grp?`<h3>${grp=o.g}</h3>`:'')+opt('ra
 $('escala').innerHTML=ESCALAS.map((e,i)=>`<option value="${i}"${e[0]==='1:100'?' selected':''}>${e[0]}</option>`).join('');
 $('prazo').innerHTML=PRAZOS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
 
-let modo='orc',cm='';
+let modo='orc',cm='',cupomOk=null,cupomAviso='';
 const novoNum=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `CE${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`};
 let num=novoNum(),salvo=false;
 $('s-num').textContent=num;
@@ -505,8 +508,12 @@ function calc(){
     if(pz[1]){lines.push([`Prazo ${pz[0].split(' ')[0].toLowerCase()} (+${pz[1]*100}%)`,tot*pz[1]]);tot*=1+pz[1]}
   }
   if(tot<MINIMO){lines.push(['Ajuste ao pedido mínimo',MINIMO-tot]);tot=MINIMO}
+  let desconto=0;cupomAviso='';
+  if(cupomOk){const c=cupomOk;
+    if(c.minimo&&tot<c.minimo)cupomAviso=`O cupom ${c.codigo} vale para pedidos a partir de ${brl(c.minimo)}.`;
+    else{desconto=c.tipo==='valor'?Math.min(c.valor,tot):tot*c.valor/100;lines.push([`Cupom ${c.codigo} (${c.tipo==='valor'?'− '+brl(c.valor):String(c.valor).replace('.',',')+'%'})`,-desconto]);tot-=desconto}}
   if(modo==='ped'&&$('pag').selectedIndex===1){lines.push(['Desconto Pix à vista (5%)',-tot*.05]);tot*=.95}
-  return {cat,ac,es,L,P,H,q,pz,ext,lines,tot:Math.round(tot)};
+  return {cat,ac,es,L,P,H,q,pz,ext,lines,tot:Math.round(tot),desconto:Math.round(desconto*100)/100};
 }
 
 const svg=$('draw');
@@ -584,7 +591,8 @@ function texto(r){
   else t.push(`Tamanho: ${r.H} cm de altura × ${r.L} cm de largura`);
   t.push(`Acabamento: ${r.ac.nome}`,`Adicionais: ${r.ext.length?r.ext.map(e=>e.nome).join(', '):'nenhum'}`,`Prazo: ${r.pz[0]}`,`Quantidade: ${r.q}`);
   if(v('data'))t.push(`Data do evento/entrega: ${v('data').split('-').reverse().join('/')}`);
-  t.push(`Ocasião: ${v('final')}`,'',`*Valor estimado: ${brl(r.tot)}*`,'',`Nome: ${v('nome')}`,`WhatsApp: ${v('fone')}`);
+  t.push(`Ocasião: ${v('final')}`);if(r.desconto>0)t.push(`Cupom: ${cupomOk.codigo} (− ${brl(r.desconto)})`);
+  t.push('',`*Valor estimado: ${brl(r.tot)}*`,'',`Nome: ${v('nome')}`,`WhatsApp: ${v('fone')}`);
   if(v('email'))t.push(`E-mail: ${v('email')}`);
   if(modo==='ped'){t.push(`CPF/CNPJ: ${v('doc')}`,`Entrega: ${v('entrega')}`);if(v('end'))t.push(`Endereço: ${v('end')}${v('cep')?', CEP '+v('cep'):''}`);t.push(`Pagamento: ${v('pag')}`,'Condições aceitas: sim')}
   if(v('obs'))t.push('',`Descrição: ${v('obs')}`);
@@ -611,7 +619,7 @@ function update(){
   $('s-k2').textContent=r.cat.m==='m'?'Escala':'Tamanho';
   $('s-esc').textContent=r.cat.m==='m'?r.es[0]:`${r.H} cm`;
   $('s-acab').textContent=r.ac.nome;
-  $('s-total').textContent=brl(r.tot);
+  $('s-total').textContent=brl(r.tot);cupomStatus(r);
   const box=$('lines');box.textContent='';
   for(const [k,v] of r.lines){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=k;b.textContent=v===null?'':(v<0?'− ':'')+brl(Math.abs(v));d.append(a,b);box.append(d)}
   if(arquivos.length){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent='Arquivos anexados';b.textContent=String(arquivos.length);d.append(a,b);box.append(d)}
@@ -677,11 +685,36 @@ async function registrar(r){
     doc:ped?v('doc'):'',entrega:ped?v('entrega'):'',endereco:ped?[v('end'),v('cep')&&'CEP '+v('cep')].filter(Boolean).join(', '):'',pagamento:ped?v('pag'):'',
     peca:r.cat.nome,tamanho:r.cat.m==='m'?`${r.L} × ${r.P} × ${r.H} cm (escala ${r.es[0]})`:`${r.H} × ${r.L} cm`,acabamento:r.ac.nome,adicionais:r.ext.map(e=>e.nome).join(', '),
     qtd:r.q,prazo:r.pz[0],dataDesejada:v('data'),ocasiao:v('final'),obs:v('obs').slice(0,3900),arquivos:arquivos.map(a=>a.f.name).join('\n'),
-    valorEstimado:r.tot,valorFinal:0,valorPago:0,previsao:'',notas:'',historico:[{status:'Recebido',em}]};
+    valorEstimado:r.tot,valorFinal:0,valorPago:0,previsao:'',notas:'',historico:[{status:'Recebido',em}],cupom:r.desconto>0&&cupomOk?cupomOk.codigo:'',desconto:r.desconto>0?r.desconto:0};
   const LIM={nome:120,fone:30,email:120,doc:30,endereco:300,pagamento:120,obs:3900,arquivos:2900,adicionais:400,ocasiao:80};for(const k in LIM)p[k]=String(p[k]||'').slice(0,LIM[k]);
   try{await window.CE_DB.criarPedido(p);try{localStorage.setItem('ce-ultimo',JSON.stringify({num,f4:p.fone.replace(/\D/g,'').slice(-4)}))}catch(e){}window.dispatchEvent(new Event('ce-pedido'))}
-  catch(err){salvo=false;console.warn('Pedido não registrado no sistema',err)}
+  catch(err){
+    if(p.cupom){const c=p.cupom;p.cupom='';p.obs=(p.obs+`\n[Cupom ${c} informado, mas não foi validado pelo sistema]`).slice(0,3990);
+      try{await window.CE_DB.criarPedido(p);try{localStorage.setItem('ce-ultimo',JSON.stringify({num,f4:p.fone.replace(/\D/g,'').slice(-4)}))}catch(e){}window.dispatchEvent(new Event('ce-pedido'));return}catch(e2){}}
+    salvo=false;console.warn('Pedido não registrado no sistema',err)}
 }
+// ---- cupom ----
+const esperaDB=()=>new Promise(ok=>{let n=0;const t=setInterval(()=>{if(window.CE_DB||++n>60){clearInterval(t);ok(window.CE_DB)}},100)});
+async function aplicarCupom(){
+  const m=$('cupmsg'),cod=String($('cupin').value).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  m.className='msg';
+  if(!cod){cupomOk=null;m.textContent='';update();return}
+  m.textContent='Verificando…';$('cupbt').disabled=true;
+  try{const db=await esperaDB();if(!db)throw new Error('offline');
+    const c=await db.buscarCupom(cod),st=c?db.situacaoCupom(c):'';
+    if(!c){cupomOk=null;m.className='msg err';m.textContent='Cupom não encontrado. Confira o código.'}
+    else if(st!=='ok'){cupomOk=null;m.className='msg err';m.textContent={pausado:'Este cupom não está ativo no momento.',expirado:'Este cupom está vencido.',esgotado:'Este cupom já atingiu o limite de usos.'}[st]}
+    else{cupomOk=c;$('cupin').value=c.codigo}
+  }catch(e){cupomOk=null;m.className='msg err';m.textContent='Não foi possível verificar o cupom agora. Tente de novo.'}
+  $('cupbt').disabled=false;update();
+}
+function cupomStatus(r){const m=$('cupmsg');if(!cupomOk)return;
+  if(cupomAviso){m.className='msg err';m.textContent=cupomAviso}else{m.className='msg ok';m.textContent=`Cupom ${cupomOk.codigo} aplicado: você economiza ${brl(r.desconto)}.`}
+  $('cupbt').textContent='Trocar'}
+$('cupbt').addEventListener('click',aplicarCupom);
+$('cupin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();aplicarCupom()}});
+$('cupin').addEventListener('input',()=>{if(cupomOk){cupomOk=null;$('cupbt').textContent='Aplicar';$('cupmsg').textContent='';update()}});
+try{const qc=new URLSearchParams(location.search).get('cupom');if(qc){$('cupin').value=qc;aplicarCupom()}}catch(e){}
 $('wa').addEventListener('click',e=>{
   if(enviando){e.preventDefault();return}
   if(falta().length){e.preventDefault();$('nome').value.trim()?$('fone').focus():$('nome').focus();return}
@@ -730,7 +763,7 @@ document.getElementById('ano').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-import * as D from './js/dados.js?v=20261201';
+import * as D from './js/dados.js?v=20261202';
 import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
 import { PIX, WHATSAPP_ATELIE } from './js/config.js?v=20261201';
 window.CE_DB=D;
