@@ -188,6 +188,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
           <p class="msg" style="min-height:0;margin-top:10px">Pausar desativa o cupom sem apagar o histórico. Cupom vencido ou que atingiu o limite para de funcionar sozinho.</p>
         </div>
       </div>
+      <div class="box" id="linkbox" hidden style="margin-bottom:12px;display:grid;gap:8px"><span class="k">Link do cupom</span><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linktxt" readonly style="flex:1 1 280px" onfocus="this.select()"><a class="btn" id="linkopen" href="#" target="_blank" rel="noopener">Testar link</a></div><p class="msg" id="linkmsg"></p></div>
       <div class="box scroll" style="padding:0"><table class="stack"><thead><tr><th>Código</th><th>Desconto</th><th>Regras</th><th class="num">Usos</th><th>Situação</th><th></th></tr></thead><tbody id="tcup"></tbody></table></div>
     </section>
 
@@ -428,7 +429,9 @@ $('bpag').onclick=async()=>{
 // ---- cupons ----
 let cupEdit=null;
 const SIT={ok:['Ativo','#0b8a66'],pausado:['Pausado','#7d848b'],expirado:['Vencido','#b3261e'],esgotado:['Esgotado','#c98a00']};
-const siteURL=()=>location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'');
+const siteURL=()=>location.origin+location.pathname.replace(/admin(\.html)?\/?$/,'').replace(/[^/]*$/,'');
+async function copiar(txt){try{if(navigator.clipboard){const r=await Promise.race([navigator.clipboard.writeText(txt).then(()=>true),new Promise(ok=>setTimeout(()=>ok(false),1200))]);if(r)return true}}catch(e){}
+  try{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(e){return false}}
 function cupForm(c){cupEdit=c?c.codigo:null;$('cuptit').textContent=c?'Editar cupom '+c.codigo:'Novo cupom';$('bcup').textContent=c?'Salvar alterações':'Criar cupom';$('bcupnovo').hidden=!c;
   $('c-codigo').value=c?.codigo||'';$('c-codigo').disabled=!!c;$('c-tipo').value=c?.tipo||'percentual';$('c-valor').value=c?fmtIn(c.valor):'';$('c-validade').value=c?.validade||'';
   $('c-usoMax').value=c?.usoMax||'';$('c-minimo').value=c?.minimo?fmtIn(c.minimo):'';$('c-desc').value=c?.descricao||'';$('c-ativo').checked=c?!!c.ativo:true;vlab();$('cmsg').textContent=''}
@@ -448,6 +451,7 @@ $('fcup').addEventListener('submit',async e=>{
     cupons=[c,...cupons.filter(x=>x.codigo!==c.codigo)];renderCup();cupForm(null);m.textContent=`Cupom ${c.codigo} salvo.`}
   catch(err){m.className='msg err';m.textContent='Não foi possível salvar: '+err.message}
 });
+function mostraLink(link,ok){const m=$('linkbox');m.hidden=false;$('linktxt').value=link;$('linkmsg').textContent=ok===null?'Copiando…':ok?'Link copiado. Cole no Instagram, no WhatsApp ou onde quiser.':'Seu navegador não deixou copiar sozinho: toque no link acima, selecione tudo e copie.';$('linkopen').href=link}
 function renderCup(){
   const tb=$('tcup');tb.textContent='';
   if(!cupons.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum cupom criado ainda.</td></tr>';return}
@@ -460,7 +464,7 @@ function renderCup(){
     const st=D.situacaoCupom(c),bd=document.createElement('span');bd.className='badge';bd.textContent=SIT[st][0];bd.style.setProperty('--c',SIT[st][1]);td('Situação').append(bd);
     const ac=td('');const w=document.createElement('div');w.className='acts';ac.append(w);
     const bt=(t,f)=>{const x=document.createElement('button');x.type='button';x.className='btn sm ghost';x.textContent=t;x.onclick=()=>f(x);w.append(x);return x};
-    bt('Copiar link',async x=>{try{await navigator.clipboard.writeText(`${siteURL()}?cupom=${c.codigo}#orcamento`);x.textContent='Copiado!'}catch(e){x.textContent='Não copiou'}setTimeout(()=>x.textContent='Copiar link',2000)});
+    bt('Copiar link',async x=>{const link=`${siteURL()}?cupom=${c.codigo}#orcamento`;mostraLink(link,null);const ok=await copiar(link);x.textContent=ok?'Copiado!':'Copie abaixo';mostraLink(link,ok);setTimeout(()=>x.textContent='Copiar link',2500)});
     bt(c.ativo?'Pausar':'Ativar',async()=>{try{const n=await D.salvarCupom({...c,ativo:!c.ativo});cupons=cupons.map(x=>x.codigo===n.codigo?n:x);renderCup()}catch(e){$('cmsg').className='msg err';$('cmsg').textContent='Não foi possível alterar: '+e.message}});
     bt('Editar',()=>{cupForm(c);$('fcup').scrollIntoView({behavior:'smooth',block:'start'})});
     bt('Excluir',async x=>{if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='Confirmar?';setTimeout(()=>{x.dataset.ok='';x.textContent='Excluir'},3000);return}
