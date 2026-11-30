@@ -1,5 +1,5 @@
 // Camada de dados da Cota Escala Ateliê: Firebase (Auth + Firestore) ou modo demonstração local.
-import { FIREBASE_CONFIG } from './config.js';
+import { FIREBASE_CONFIG } from './config.js?v=20261201';
 
 export const DEMO = !FIREBASE_CONFIG.apiKey;
 
@@ -11,7 +11,7 @@ export const STATUS_TXT = {
   'Recebido': 'Recebemos sua solicitação e vamos analisar em breve.',
   'Em análise': 'Estamos analisando as referências e calculando o valor final.',
   'Aguardando aprovação': 'Enviamos a arte ou o modelo 3D para você aprovar.',
-  'Aguardando pagamento': 'Aguardando o pagamento da entrada para iniciar a produção.',
+  'Aguardando pagamento': 'Aguardando o pagamento para seguir com o seu pedido.',
   'Em produção': 'Sua peça está sendo impressa.',
   'Acabamento': 'Fase de lixamento, pintura e montagem.',
   'Pronto': 'Sua peça está pronta! Combine a retirada ou o envio pelo WhatsApp.',
@@ -83,6 +83,7 @@ function semente() {
 export async function criarPedido(p) {
   p.rastreioId = `${p.num}-${so4(p.fone)}`;
   const r = { num: p.num, status: p.status, peca: p.peca, previsao: p.previsao || '', atualizadoEm: p.criadoEm, historico: p.historico };
+  if (p.pixValor > 0) r.pixValor = p.pixValor;
   if (DEMO) {
     semente();
     gravar('ce-demo-pedidos', [p, ...ler('ce-demo-pedidos', []).filter(x => x.num !== p.num)]);
@@ -138,7 +139,8 @@ export async function listarPedidos() {
 export async function salvarPedido(p, novo = false) {
   p.atualizadoEm = agora();
   if (novo) { p.historico = p.historico?.length ? p.historico : [{ status: p.status, em: p.atualizadoEm }]; return criarPedidoAdmin(p); }
-  const r = { num: p.num, status: p.status, peca: p.peca, previsao: p.previsao || '', atualizadoEm: p.atualizadoEm, historico: p.historico };
+  const r = { num: p.num, status: p.status, peca: p.peca, previsao: p.previsao || '', atualizadoEm: p.atualizadoEm, historico: p.historico,
+    pixValor: ['Entregue', 'Cancelado'].includes(p.status) ? 0 : (+p.pixValor || 0) };
   if (DEMO) {
     gravar('ce-demo-pedidos', ler('ce-demo-pedidos', []).map(x => x.num === p.num ? p : x));
     gravar('ce-demo-rastreio', { ...ler('ce-demo-rastreio', {}), [p.rastreioId]: r });

@@ -93,6 +93,12 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 .saldo{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}
 .saldo b{font-variant-numeric:tabular-nums}
 .pay{display:flex;gap:8px;align-items:end}.pay label{flex:1}
+.pixbox{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:12px}
+.pixqr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pixqr .qr{background:#fff;border-radius:6px;padding:4px;line-height:0}.pixqr .qr svg{width:100%;height:auto}
+.pixqr code{display:block;font-size:12px;line-height:1.4;word-break:break-all;color:var(--mute);max-height:5.6em;overflow:auto}
+.pixqr b{font-size:20px}
+@media(max-width:480px){.pixqr{grid-template-columns:minmax(0,1fr)}.pixqr .qr{max-width:200px}}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
 .hist li{display:flex;justify-content:space-between;gap:10px;border-left:3px solid var(--line);padding-left:10px}
 .hist li:first-child{border-color:var(--acc)}
@@ -194,6 +200,10 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
       <div class="g2"><label>Valor final (R$)<input id="p-valorFinal" inputmode="decimal"></label><label>Valor recebido (R$)<input id="p-valorPago" inputmode="decimal"></label></div>
       <div class="saldo"><span>Estimativa do site: <b id="p-est">-</b></span><span>A receber: <b id="p-saldo">-</b></span></div>
       <div class="pay"><label>Registrar pagamento agora (R$)<input id="p-pag" inputmode="decimal" placeholder="0,00"></label><button type="button" class="btn" id="bpag">Lançar</button></div>
+      <div class="pixbox">
+        <div class="g2"><label>Cobrar via Pix<select id="p-pixTipo"><option value="">Não cobrar agora</option><option value="entrada">Entrada (50%)</option><option value="saldo">Saldo a receber</option><option value="total">Valor total</option><option value="outro">Outro valor</option></select></label><label>Valor do Pix (R$)<input id="p-pixValor" inputmode="decimal" placeholder="0,00"></label></div>
+        <div class="pixqr" id="p-pixqr" hidden><div class="qr" id="p-qr"></div><div style="display:grid;gap:8px"><span class="k">Pix para a cliente</span><b id="p-pixv"></b><code id="p-pixc"></code><button type="button" class="btn sm" id="bpixcp">Copiar código Pix</button><span class="k">Salve para a cliente ver o botão "Pagar com Pix" no acompanhamento.</span></div></div>
+      </div>
       <label>Notas internas<textarea id="p-notas" placeholder="Só você vê. Ex.: cliente pediu cabelo mais escuro."></textarea></label>
     </div>
     <div id="pcampos" style="display:grid;gap:20px"></div>
@@ -204,7 +214,8 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 </aside>
 
 <script type="module">
-import * as D from './js/dados.js?v=20261130';
+import * as D from './js/dados.js?v=20261201';
+import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
 {
 const $=id=>document.getElementById(id);
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -303,6 +314,7 @@ function abrir(p){
   $('p-valorFinal').value=fmtIn(atual.valorFinal);$('p-valorPago').value=fmtIn(atual.valorPago);$('p-notas').value=atual.notas||'';$('p-pag').value='';
   for(const [,fs] of CAMPOS)for(const [id] of fs)$('p-'+id).value=atual[id]??'';
   $('p-est').textContent=atual.valorEstimado?brl(atual.valorEstimado):'-';
+  $('p-pixTipo').value=atual.pixTipo||'';$('p-pixValor').value=fmtIn(atual.pixValor);pix();
   $('bpag').disabled=novo;$('dmsg').textContent='';
   $('bdel').hidden=novo;delReset();
   hist();saldo();wa();
@@ -315,9 +327,23 @@ function wa(){
   const st=$('p-status').value,prev=$('p-previsao').value,nome=($('p-nome').value.trim().split(' ')[0])||'';
   const site=location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'');
   const txt=`Olá${nome?', '+nome:''}! Aqui é da Cota Escala Ateliê.\nAtualização do seu pedido *${atual.num||''}*: *${st}*.\n${D.STATUS_TXT[st]||''}${prev?`\nPrevisão de entrega: ${dmy(prev)}.`:''}${atual.num?`\n\nAcompanhe em ${site}#acompanhar com o número do pedido e os 4 últimos dígitos do seu telefone.`:''}`;
-  const a=$('bwa');a.href=f.length>=12?`https://wa.me/${f}?text=${encodeURIComponent(txt)}`:'#';a.setAttribute('aria-disabled',f.length<12||novo?'true':'false');a.style.opacity=f.length<12||novo?.5:1;
+  const pc=pixCod();const txt2=pc?txt+`\n\n*Valor para pagamento: ${brl(num($('p-pixValor').value))}* (${PIXT[$('p-pixTipo').value]||'pagamento'}).\nPague pelo QR Code em ${site}#acompanhar ou use o Pix copia e cola abaixo:\n\n${pc}`:txt;
+  const a=$('bwa');a.href=f.length>=12?`https://wa.me/${f}?text=${encodeURIComponent(txt2)}`:'#';a.setAttribute('aria-disabled',f.length<12||novo?'true':'false');a.style.opacity=f.length<12||novo?.5:1;
 }
-$('fped').addEventListener('input',e=>{if(['p-valorFinal','p-valorPago'].includes(e.target.id))saldo();wa()});
+const PIXT={entrada:'entrada de 50%',saldo:'saldo restante',total:'valor total',outro:'pagamento'};
+function pixCalc(){const t=$('p-pixTipo').value,f=num($('p-valorFinal').value),pg=num($('p-valorPago').value);
+  const v=t==='entrada'?Math.round(f*50)/100:t==='saldo'?Math.max(0,f-pg):t==='total'?f:t===''?0:num($('p-pixValor').value);
+  if(t!=='outro')$('p-pixValor').value=fmtIn(v)}
+function pixCod(){const v=num($('p-pixValor').value);return v>0&&atual?.num&&pixConfigurado()?codigoPix({valor:v,txid:atual.num,descricao:'Pedido '+atual.num}):''}
+function pix(){const c=pixCod(),box=$('p-pixqr');box.hidden=!c;if(!c)return;$('p-qr').innerHTML=qrPix(c);$('p-pixv').textContent=brl(num($('p-pixValor').value));$('p-pixc').textContent=c}
+$('bpixcp').onclick=async()=>{try{await navigator.clipboard.writeText(pixCod());$('dmsg').className='msg';$('dmsg').textContent='Código Pix copiado.'}catch(e){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível copiar; selecione o código e copie manualmente.'}};
+$('fped').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='p-status'&&e.target.value==='Aguardando pagamento'&&!$('p-pixTipo').value&&num($('p-valorFinal').value)>0)$('p-pixTipo').value=num($('p-valorPago').value)>0?'saldo':'entrada';
+  if(id==='p-pixValor')$('p-pixTipo').value=num(e.target.value)>0?'outro':'';
+  else if(['p-pixTipo','p-valorFinal','p-valorPago','p-status'].includes(id))pixCalc();
+  if(['p-valorFinal','p-valorPago'].includes(id))saldo();
+  pix();wa()});
 $('fped').addEventListener('submit',e=>e.preventDefault());
 $('bwa').addEventListener('click',e=>{if($('bwa').getAttribute('aria-disabled')==='true'){e.preventDefault();$('dmsg').textContent=novo?'Salve o pedido antes de avisar a cliente.':'Informe o WhatsApp da cliente com DDD.'}});
 function fechar(){$('shade').hidden=true;$('drawer').hidden=true;atual=null}
@@ -329,7 +355,7 @@ function ler(){
   for(const [,fs] of CAMPOS)for(const [id,,t] of fs){const v=$('p-'+id).value;p[id]=t==='number'?Math.max(1,parseInt(v)||1):v.trim()}
   const st=$('p-status').value;
   if(st!==atual.status||!p.historico?.length)p.historico=[...(p.historico||[]),{status:st,em:D.agora()}];
-  Object.assign(p,{status:st,previsao:$('p-previsao').value,valorFinal:num($('p-valorFinal').value),valorPago:num($('p-valorPago').value),notas:$('p-notas').value.trim()});
+  Object.assign(p,{pixTipo:$('p-pixTipo').value,pixValor:num($('p-pixValor').value),status:st,previsao:$('p-previsao').value,valorFinal:num($('p-valorFinal').value),valorPago:num($('p-valorPago').value),notas:$('p-notas').value.trim()});
   return p;
 }
 async function gravarPedido(p){
@@ -363,7 +389,8 @@ $('bpag').onclick=async()=>{
     const p=ler(),fin=+p.valorFinal||0;
     const l=await D.salvarLancamento({tipo:'entrada',data:hoje(),descricao:`Pagamento ${p.peca||'pedido'} · ${p.nome||''}`.trim(),categoria:(p.valorPago===0&&fin&&v<fin)?'Sinal / entrada':'Venda',valor:v,pedido:p.num});
     lancs.unshift(l);p.valorPago=+(p.valorPago+v).toFixed(2);
-    await gravarPedido(p);$('p-valorPago').value=fmtIn(p.valorPago);$('p-pag').value='';saldo();
+    if(p.pixValor>0&&v>=p.pixValor-0.009){p.pixValor=0;p.pixTipo=''}
+    await gravarPedido(p);$('p-valorPago').value=fmtIn(p.valorPago);$('p-pag').value='';$('p-pixTipo').value=p.pixTipo||'';$('p-pixValor').value=fmtIn(p.pixValor);saldo();pix();wa();
     $('dmsg').textContent=`${brl(v)} lançado no financeiro como entrada.`;
   }catch(err){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível lançar: '+err.message}
   $('bpag').disabled=false;

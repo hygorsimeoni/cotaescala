@@ -14,3 +14,10 @@ export const FIREBASE_CONFIG = {
 
 // Número do WhatsApp do ateliê (DDI + DDD + número, só dígitos)
 export const WHATSAPP_ATELIE = '5511970840075';
+
+// Dados do Pix (usados para gerar o QR Code com valor). Nome e cidade sem acento, como no cadastro do banco.
+export const PIX = {
+  chave: 'hygorsimeoni@gmail.com',
+  nome: 'Hygor Simeoni Paulino',
+  cidade: 'Sao Paulo'
+};

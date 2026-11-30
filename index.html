@@ -155,6 +155,14 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .tl li.ok{color:var(--ink)}.tl li.ok::before{background:var(--ink);border-color:var(--ink)}.tl li.ok::after{background:var(--ink)}
 .tl li.cur{color:var(--ink);font-weight:600}.tl li.cur::before{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
 .tl li small{font-size:13px;color:var(--mute);font-weight:400;white-space:nowrap}
+.tpix{margin:0 16px 16px;background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:14px;display:grid;gap:10px}
+.tpix .lin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.tpix .lin b{font-size:24px;font-weight:800;white-space:nowrap}
+.tpix .qrw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.tpix .qr{background:#fff;border-radius:8px;padding:6px;line-height:0}.tpix .qr svg{width:100%;height:auto}
+.tpix textarea{font:13px/1.4 ui-monospace,monospace;min-height:96px;word-break:break-all}
+.tpix small{color:var(--mute);font-size:13px}
+@media(max-width:560px){.tpix .qrw{grid-template-columns:minmax(0,1fr)}.tpix .qr{max-width:240px;margin:0 auto}}
 .tempty{padding:36px 20px;text-align:center;color:var(--mute)}
 @media(max-width:860px){.track{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.hero .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}.scene{max-width:560px;margin:0 auto}}
@@ -702,7 +710,9 @@ document.getElementById('ano').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-import * as D from './js/dados.js?v=20261130';
+import * as D from './js/dados.js?v=20261201';
+import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
+import { PIX, WHATSAPP_ATELIE } from './js/config.js?v=20261201';
 window.CE_DB=D;
 {
 const $=id=>document.getElementById(id);
@@ -718,7 +728,31 @@ function mostra(r){
   const lista=r.status==='Cancelado'?[...new Set([...(r.historico||[]).map(h=>h.status),'Cancelado'])]:FLUXO;
   const i=lista.indexOf(r.status);
   lista.forEach((s,k)=>{const li=el('li',k<i?'ok':k===i?'cur':'');li.append(el('span'),el('span',null,s),el('small',null,quando[s]?new Date(quando[s]).toLocaleDateString('pt-BR'):''));li.firstChild.remove();ul.append(li)});
-  box.append(top,now,ul);
+  box.append(top,now);
+  if(+r.pixValor>0&&!['Entregue','Cancelado'].includes(r.status)&&pixConfigurado())box.append(pixBox(r));
+  box.append(ul);
+}
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function pixBox(r){
+  const cod=codigoPix({valor:+r.pixValor,txid:r.num,descricao:'Pedido '+r.num});
+  const w=el('div','tpix'),lin=el('div','lin'),info=el('div');
+  info.append(el('span','k','Pagamento pendente'),el('b',null,brl(r.pixValor)));
+  const bt=el('button','btn main','Pagar com Pix');bt.type='button';lin.append(info,bt);
+  const area=el('div');area.hidden=true;area.style.display='grid';area.style.gap='10px';
+  const qrw=el('div','qrw'),qr=el('div','qr');qr.innerHTML=qrPix(cod);
+  const lado=el('div');lado.style.display='grid';lado.style.gap='8px';
+  const ta=document.createElement('textarea');ta.readOnly=true;ta.value=cod;ta.setAttribute('aria-label','Pix copia e cola');
+  const cp=el('button','btn','Copiar código Pix');cp.type='button';
+  const st=el('small',null,'Abra o app do seu banco, escolha Pix > Ler QR Code ou Pix Copia e Cola.');
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(cod);st.textContent='Código copiado! Cole no app do seu banco em Pix Copia e Cola.'}catch(e){ta.select();st.textContent='Selecione o código acima e copie.'}};
+  lado.append(el('span','k','Pix copia e cola'),ta,cp,st);qrw.append(qr,lado);
+  const rec=el('small',null,`Recebedor: ${PIX.nome} · confira o nome antes de confirmar.`);
+  const comp=el('a','btn','Enviar comprovante no WhatsApp');comp.target='_blank';comp.rel='noopener';
+  comp.href=`https://wa.me/${WHATSAPP_ATELIE}?text=${encodeURIComponent(`Olá! Fiz o Pix de ${brl(r.pixValor)} referente ao pedido ${r.num}. Segue o comprovante.`)}`;
+  area.append(qrw,rec,comp);
+  bt.onclick=()=>{area.hidden=!area.hidden;area.style.display=area.hidden?'none':'grid';bt.textContent=area.hidden?'Pagar com Pix':'Fechar Pix'};
+  area.style.display='none';
+  w.append(lin,area);return w;
 }
 $('ftrack').addEventListener('submit',async e=>{
   e.preventDefault();const m=$('tmsg'),n=$('tnum').value.trim().toUpperCase(),f=$('tf4').value.replace(/\D/g,'');
