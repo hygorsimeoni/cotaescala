@@ -202,7 +202,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
       <div class="pay"><label>Registrar pagamento agora (R$)<input id="p-pag" inputmode="decimal" placeholder="0,00"></label><button type="button" class="btn" id="bpag">Lançar</button></div>
       <div class="pixbox">
         <div class="g2"><label>Cobrar via Pix<select id="p-pixTipo"><option value="">Não cobrar agora</option><option value="entrada">Entrada (50%)</option><option value="saldo">Saldo a receber</option><option value="total">Valor total</option><option value="outro">Outro valor</option></select></label><label>Valor do Pix (R$)<input id="p-pixValor" inputmode="decimal" placeholder="0,00"></label></div>
-        <div class="pixqr" id="p-pixqr" hidden><div class="qr" id="p-qr"></div><div style="display:grid;gap:8px"><span class="k">Pix para a cliente</span><b id="p-pixv"></b><code id="p-pixc"></code><button type="button" class="btn sm" id="bpixcp">Copiar código Pix</button><span class="k">Salve para a cliente ver o botão "Pagar com Pix" no acompanhamento.</span></div></div>
+        <p class="msg err" id="p-pixhint"></p><div class="pixqr" id="p-pixqr" hidden><div class="qr" id="p-qr"></div><div style="display:grid;gap:8px"><span class="k">Pix para a cliente</span><b id="p-pixv"></b><code id="p-pixc"></code><button type="button" class="btn sm" id="bpixcp">Copiar código Pix</button><span class="k">Salve para a cliente ver o botão "Pagar com Pix" no acompanhamento.</span></div></div>
       </div>
       <label>Notas internas<textarea id="p-notas" placeholder="Só você vê. Ex.: cliente pediu cabelo mais escuro."></textarea></label>
     </div>
@@ -331,15 +331,17 @@ function wa(){
   const a=$('bwa');a.href=f.length>=12?`https://wa.me/${f}?text=${encodeURIComponent(txt2)}`:'#';a.setAttribute('aria-disabled',f.length<12||novo?'true':'false');a.style.opacity=f.length<12||novo?.5:1;
 }
 const PIXT={entrada:'entrada de 50%',saldo:'saldo restante',total:'valor total',outro:'pagamento'};
-function pixCalc(){const t=$('p-pixTipo').value,f=num($('p-valorFinal').value),pg=num($('p-valorPago').value);
+function pixCalc(){const t=$('p-pixTipo').value,f=num($('p-valorFinal').value)||(+atual?.valorEstimado||0),pg=num($('p-valorPago').value);
   const v=t==='entrada'?Math.round(f*50)/100:t==='saldo'?Math.max(0,f-pg):t==='total'?f:t===''?0:num($('p-pixValor').value);
   if(t!=='outro')$('p-pixValor').value=fmtIn(v)}
 function pixCod(){const v=num($('p-pixValor').value);return v>0&&atual?.num&&pixConfigurado()?codigoPix({valor:v,txid:atual.num,descricao:'Pedido '+atual.num}):''}
-function pix(){const c=pixCod(),box=$('p-pixqr');box.hidden=!c;if(!c)return;$('p-qr').innerHTML=qrPix(c);$('p-pixv').textContent=brl(num($('p-pixValor').value));$('p-pixc').textContent=c}
+function pix(){const c=pixCod(),box=$('p-pixqr'),h=$('p-pixhint');box.hidden=!c;
+  h.textContent=c?'':$('p-pixTipo').value?(num($('p-pixValor').value)>0?'Salve o pedido para gerar o Pix.':'Informe o valor final do pedido (ou digite o valor do Pix) para gerar o QR Code.'):'';
+  if(!c)return;$('p-qr').innerHTML=qrPix(c);$('p-pixv').textContent=brl(num($('p-pixValor').value));$('p-pixc').textContent=c}
 $('bpixcp').onclick=async()=>{try{await navigator.clipboard.writeText(pixCod());$('dmsg').className='msg';$('dmsg').textContent='Código Pix copiado.'}catch(e){$('dmsg').className='msg err';$('dmsg').textContent='Não foi possível copiar; selecione o código e copie manualmente.'}};
 $('fped').addEventListener('input',e=>{
   const id=e.target.id;
-  if(id==='p-status'&&e.target.value==='Aguardando pagamento'&&!$('p-pixTipo').value&&num($('p-valorFinal').value)>0)$('p-pixTipo').value=num($('p-valorPago').value)>0?'saldo':'entrada';
+  if(id==='p-status'&&e.target.value==='Aguardando pagamento'&&!$('p-pixTipo').value&&(num($('p-valorFinal').value)>0||atual?.valorEstimado>0))$('p-pixTipo').value=num($('p-valorPago').value)>0?'saldo':'entrada';
   if(id==='p-pixValor')$('p-pixTipo').value=num(e.target.value)>0?'outro':'';
   else if(['p-pixTipo','p-valorFinal','p-valorPago','p-status'].includes(id))pixCalc();
   if(['p-valorFinal','p-valorPago'].includes(id))saldo();
