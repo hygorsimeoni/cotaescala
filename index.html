@@ -140,6 +140,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .menu a.entrar{border:1.5px solid var(--line);margin-left:6px}
+[hidden]{display:none!important}
 .chips-g{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chips-g button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Archivo,sans-serif;min-height:40px;cursor:pointer}
 .chips-g button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -315,8 +316,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   <fieldset id="fs-entrega">
     <legend>Entrega</legend>
     <div class="opts">
-      <label class="opt"><input type="radio" name="ent" value="retirada" checked><span><b>Retirar no ateliê</b><small>Zona Norte de São Paulo, com horário combinado</small></span></label>
-      <label class="opt"><input type="radio" name="ent" value="local"><span><b>Entrega em São Paulo</b><small>Capital e Grande SP, valor combinado pelo WhatsApp</small></span></label>
+      <label class="opt"><input type="radio" name="ent" value="retirada" checked><span><b>Retirar no ateliê</b><small>Combinamos o local e o horário de retirada pelo WhatsApp</small></span></label>
+      <label class="opt"><input type="radio" name="ent" value="local"><span><b>Entrega em São Paulo</b><small>Capital e Grande SP, por PAC ou SEDEX</small></span></label>
       <label class="opt"><input type="radio" name="ent" value="correios"><span><b>Envio pelos Correios</b><small>Para todo o Brasil, PAC ou SEDEX</small></span></label>
     </div>
     <div id="ent-cep" class="row" hidden>
@@ -537,7 +538,7 @@ function regiaoCEP(c){const n=parseInt(String(c).replace(/\D/g,'').slice(0,5),10
   if(n<=9999)return'gsp';if(n<=19999)return'isp';if(n<=39999||(n>=80000))return'sulsud';
   if((n>=66000&&n<=69999)||(n>=76800&&n<=77999))return'norte';return'cone'}
 function calcFrete(cat,q){
-  if(sel('ent')!=='correios')return null;
+  if(!['correios','local'].includes(sel('ent')))return null;
   if(cat.m==='m')return{msg:'Maquetes são embaladas sob medida: o frete é combinado pelo WhatsApp.'};
   const cep=$('cep').value.replace(/\D/g,'');if(cep.length!==8)return{msg:'Digite o CEP de destino para ver o frete.'};
   const rg=regiaoCEP(cep);if(!rg)return{msg:'CEP inválido. Confira os números.'};
@@ -545,14 +546,14 @@ function calcFrete(cat,q){
   if(i<0)return{msg:`Pedido com cerca de ${(peso/1000).toFixed(1).replace('.',',')} kg: o frete é combinado pelo WhatsApp.`,regiao:FRETE.regioes[rg].nome};
   return{regiao:FRETE.regioes[rg].nome,peso,pac:FRETE.regioes[rg].pac[i],sedex:FRETE.regioes[rg].sedex[i]};
 }
-function entTexto(r){const e=sel('ent');if(e==='local')return'Entrega em São Paulo (valor a combinar)';if(e!=='correios')return'Retirada no ateliê';
-  return r&&r.freteV?`Correios ${r.freteNome}, ${brl(r.freteV)} estimado`:'Correios (frete a combinar)'}
+function entTexto(r){const e=sel('ent');if(e==='retirada'||!e)return'Retirada no ateliê';const n=e==='local'?'Entrega em São Paulo':'Correios';
+  return r&&r.freteV?`${n} via ${r.freteNome}, ${brl(r.freteV)} estimado`:`${n} (frete a combinar)`}
 function renderEntrega(r){
   const e=sel('ent'),fr=r.fr;
-  $('ent-cep').hidden=e!=='correios';$('ent-end').hidden=e==='retirada';
+  $('ent-cep').hidden=e==='retirada';$('ent-end').hidden=e==='retirada';
   const box=$('frete-opts');box.hidden=!(fr&&fr.pac);
   if(fr&&fr.pac){box.innerHTML=[['pac','PAC','Econômico'],['sedex','SEDEX','Mais rápido']].map(([k,n,d])=>`<label class="opt"><input type="radio" name="frete" value="${k}"${freteSel===k?' checked':''}><span><b>${n} · ${brl(fr[k])}</b><small>${d}</small></span></label>`).join('')}
-  $('cep-info').textContent=e!=='correios'?'':fr&&fr.pac?`Destino: ${cepInfo||fr.regiao}. Valor estimado; o frete final é confirmado no fechamento do pedido.`:(fr&&fr.msg)||'';
+  $('cep-info').textContent=e==='retirada'?'':fr&&fr.pac?`Destino: ${cepInfo||fr.regiao}. Valor estimado; o frete final é confirmado no fechamento do pedido.`:(fr&&fr.msg)||'';
 }
 let ultimoCep='';
 async function buscaCEP(){const c=$('cep').value.replace(/\D/g,'');if(c.length!==8||c===ultimoCep)return;ultimoCep=c;cepInfo='';
