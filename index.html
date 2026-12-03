@@ -252,12 +252,12 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   <div class="grid">
 <form id="f" novalidate>
   <fieldset>
-    <legend>1. O que você quer encomendar</legend>
+    <legend>O que você quer encomendar</legend>
     <div class="opts" id="cats"></div>
   </fieldset>
 
   <fieldset>
-    <legend>2. Tamanho</legend>
+    <legend>Tamanho</legend>
     <div class="row">
       <label class="only-m">Escala<select id="escala"></select></label>
       <label><span id="lb-alt">Altura (cm)</span><input id="alt" type="number" inputmode="decimal" min="1" max="200" value="15"></label>
@@ -268,17 +268,17 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </fieldset>
 
   <fieldset>
-    <legend>3. Acabamento</legend>
+    <legend>Acabamento</legend>
     <div class="opts" id="acab"></div>
   </fieldset>
 
-  <fieldset>
-    <legend>4. Adicionais</legend>
+  <fieldset id="fs-extras">
+    <legend>Adicionais</legend>
     <div class="opts" id="extras"></div>
   </fieldset>
 
   <fieldset>
-    <legend>5. Prazo e quantidade</legend>
+    <legend>Prazo e quantidade</legend>
     <div class="row">
       <label>Prazo<select id="prazo"></select></label>
       <label>Quantidade<input id="qtd" type="number" inputmode="numeric" min="1" max="1000" value="1"></label>
@@ -288,7 +288,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </fieldset>
 
   <fieldset>
-    <legend>6. Arquivos e referências</legend>
+    <legend>Arquivos e referências</legend>
     <div class="drop" id="drop">
       <input type="file" id="arq" multiple accept=".stl,.skp,.jpg,.jpeg,.png,model/stl,image/jpeg,image/png" aria-label="Escolher arquivos STL, SketchUp, JPG ou PNG">
       <b>Toque para escolher ou arraste aqui</b>
@@ -299,7 +299,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </fieldset>
 
   <fieldset>
-    <legend>7. Seus dados</legend>
+    <legend>Seus dados</legend>
     <div class="row">
       <label><span>Nome <span class="req">*</span></span><input id="nome" autocomplete="name"></label>
       <label><span>WhatsApp <span class="req">*</span></span><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
@@ -312,7 +312,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </fieldset>
 
   <fieldset class="only-pedido">
-    <legend>8. Entrega e pagamento</legend>
+    <legend>Entrega e pagamento</legend>
     <div class="row">
       <label>Entrega<select id="entrega"><option>Retirada no ateliê</option><option>Entrega local</option><option>Envio pelos Correios / transportadora</option></select></label>
       <label>Pagamento<select id="pag"><option>Pix: 50% de entrada e 50% na entrega</option><option>Pix à vista (5% de desconto)</option><option>Cartão de crédito parcelado</option></select></label>
@@ -395,6 +395,7 @@ const WHATSAPP = '5511970840075'; // DDI + DDD + número, só dígitos
 const APPS_SCRIPT_URL = '';       // cole aqui a URL do Apps Script (termina em /exec); vazio = cliente anexa no WhatsApp
 const MAX_MB = 35;                // tamanho máximo por arquivo enviado ao Drive
 const MINIMO = 60;                // valor mínimo por pedido (R$)
+const MOSTRAR_ADICIONAIS = false; // true = mostra a etapa "Adicionais" no orçamento
 // ---- CUSTOS DE PRODUÇÃO (peças impressas) — troque aqui quando os preços mudarem ----
 const CUSTOS = {
   resinaLitro: 225,        // R$ por litro de resina
@@ -631,7 +632,7 @@ function update(){
   try{const s={};for(const el of $('f').querySelectorAll('input,select,textarea'))if(el.id&&el.type!=='file')s[el.id]=el.type==='checkbox'?el.checked:el.value;s._cat=sel('cat');s._acab=sel('acab');s._ext=[...document.querySelectorAll('input[name=ext]:checked')].map(i=>i.value);localStorage.setItem('ce-orc2',JSON.stringify(s))}catch(e){}
 }
 
-function setModo(m){
+function setModo(m){setTimeout(()=>{try{numerar()}catch(e){}},0);
   if(salvo&&m!==modo){num=novoNum();salvo=false;$('s-num').textContent=num}
   modo=m;document.body.classList.toggle('pedido',m==='ped');
   $('t-orc').setAttribute('aria-selected',m==='orc');$('t-ped').setAttribute('aria-selected',m==='ped');
@@ -724,7 +725,10 @@ $('wa').addEventListener('click',e=>{
 });
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(texto(last));$('msg').textContent='Resumo copiado. Cole no WhatsApp ou na DM do Instagram.'}catch(e){$('msg').textContent='Não foi possível copiar neste navegador.'}});
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe(svg);
+if(!MOSTRAR_ADICIONAIS){$('fs-extras').hidden=true;$('fs-extras').style.display='none';for(const e of document.querySelectorAll('input[name=ext]'))e.checked=false}
+function numerar(){let n=0;for(const fs of document.querySelectorAll('#f fieldset')){const lg=fs.querySelector('legend');if(!lg.dataset.t)lg.dataset.t=lg.textContent;if(getComputedStyle(fs).display==='none')continue;lg.textContent=(++n)+'. '+lg.dataset.t}}
 if(location.hash==='#pedido')setModo('ped');else update();
+numerar();
 }
 </script>
 <script>
