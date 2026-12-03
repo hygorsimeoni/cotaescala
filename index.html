@@ -552,7 +552,9 @@ function renderEntrega(r){
   const e=sel('ent'),fr=r.fr;
   $('ent-cep').hidden=e==='retirada';$('ent-end').hidden=e==='retirada';
   const box=$('frete-opts');box.hidden=!(fr&&fr.pac);
-  if(fr&&fr.pac){box.innerHTML=[['pac','PAC','Econômico'],['sedex','SEDEX','Mais rápido']].map(([k,n,d])=>`<label class="opt"><input type="radio" name="frete" value="${k}"${freteSel===k?' checked':''}><span><b>${n} · ${brl(fr[k])}</b><small>${d}</small></span></label>`).join('')}
+  if(fr&&fr.pac){const h=[['pac','PAC','Econômico'],['sedex','SEDEX','Mais rápido']].map(([k,n,d])=>`<label class="opt"><input type="radio" name="frete" value="${k}"><span><b>${n} · ${brl(fr[k])}</b><small>${d}</small></span></label>`).join('');
+    if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
+    for(const i of box.querySelectorAll('input[name=frete]'))i.checked=i.value===freteSel}
   $('cep-info').textContent=e==='retirada'?'':fr&&fr.pac?`Destino: ${cepInfo||fr.regiao}. Valor estimado; o frete final é confirmado no fechamento do pedido.`:(fr&&fr.msg)||'';
 }
 let ultimoCep='';
@@ -814,7 +816,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe(svg);
 if(!MOSTRAR_ADICIONAIS){$('fs-extras').hidden=true;$('fs-extras').style.display='none';for(const e of document.querySelectorAll('input[name=ext]'))e.checked=false}
 function numerar(){let n=0;for(const fs of document.querySelectorAll('#f fieldset')){const lg=fs.querySelector('legend');if(!lg.dataset.t)lg.dataset.t=lg.textContent;if(getComputedStyle(fs).display==='none')continue;lg.textContent=(++n)+'. '+lg.dataset.t}}
-$('f').addEventListener('change',e=>{if(e.target.name==='frete'){freteSel=e.target.value;update()}});
+for(const ev of ['input','change','click'])$('f').addEventListener(ev,e=>{if(e.target.name==='frete'&&e.target.checked)freteSel=e.target.value},true);
 $('cep').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;if(d.length===8)buscaCEP()});
 if(location.hash==='#pedido')setModo('ped');else update();
 numerar();
