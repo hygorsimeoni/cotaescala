@@ -140,6 +140,24 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .menu a.entrar{border:1.5px solid var(--line);margin-left:6px}
+.chips-g{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chips-g button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Archivo,sans-serif;min-height:40px;cursor:pointer}
+.chips-g button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.gal button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:var(--paper)}
+.gal button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gal img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .3s}
+.gal button:hover img{transform:scale(1.03)}
+.gal span{display:block;padding:10px 12px;font-weight:600;font-size:15px}
+.gal small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.lb{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.88);display:flex;align-items:center;justify-content:center;padding:56px 12px 24px}
+.lb[hidden]{display:none}
+.lb figure{margin:0;max-width:min(900px,100%);display:grid;gap:10px;justify-items:center}
+.lb img{max-width:100%;max-height:78vh;border-radius:8px}
+.lb figcaption{color:#fff;font-size:16px;text-align:center}
+.lb-x{position:absolute;top:12px;right:12px;background:#fff;color:#1b1d1f;border:0;border-radius:999px;padding:8px 16px;font:600 15px Archivo,sans-serif;min-height:40px;cursor:pointer}
+.lb-n{position:absolute;top:50%;transform:translateY(-50%);background:rgb(255 255 255/.15);color:#fff;border:0;border-radius:999px;width:48px;height:48px;font-size:30px;line-height:1;cursor:pointer}
+.lb-p{left:10px}.lb-nx{right:10px}
 .track{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .tform{display:grid;gap:14px;max-width:460px}
 .tcard{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
@@ -177,7 +195,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 <body>
 <nav class="nav"><div class="wrap">
   <a class="logo" href="#topo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg>Cota Escala Ateliê</a>
-  <div class="menu"><a href="#servicos">Serviços</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Orçamento</a><a href="#acompanhar">Acompanhar pedido</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></div>
+  <div class="menu"><a href="#portfolio" id="nav-port" hidden>Portfólio</a><a href="#servicos">Serviços</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Orçamento</a><a href="#acompanhar">Acompanhar pedido</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></div>
   <a class="btn main wa-link" href="#contato" target="_blank" rel="noopener">WhatsApp</a>
 </div></nav>
 
@@ -227,6 +245,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
     <g font-family="Archivo Narrow,sans-serif" font-size="14" fill="var(--mute)"><text x="20" y="204">Prancha 01 · peças sob encomenda</text></g>
   </svg></div>
 </div></header>
+
+<section class="band" id="portfolio" hidden><div class="wrap">
+  <div class="sec-head"><h2>Peças do ateliê</h2><p>Algumas encomendas que já saíram daqui. Toque numa foto para ver maior.</p></div>
+  <div class="chips-g" id="gal-filtros"></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><button type="button" class="lb-x" id="lb-x" aria-label="Fechar">Fechar</button><button type="button" class="lb-n lb-p" id="lb-p" aria-label="Foto anterior">‹</button><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button type="button" class="lb-n lb-nx" id="lb-n" aria-label="Próxima foto">›</button></div>
 
 <section class="band" id="servicos"><div class="wrap">
   <div class="sec-head"><h2>O que fazemos</h2><p>Cada peça é modelada, impressa e acabada no ateliê, no tamanho e nas cores que você escolher.</p></div>
@@ -287,6 +312,23 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
     <p class="hint" id="hint-qtd"></p>
   </fieldset>
 
+  <fieldset id="fs-entrega">
+    <legend>Entrega</legend>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="ent" value="retirada" checked><span><b>Retirar no ateliê</b><small>Zona Norte de São Paulo, com horário combinado</small></span></label>
+      <label class="opt"><input type="radio" name="ent" value="local"><span><b>Entrega em São Paulo</b><small>Capital e Grande SP, valor combinado pelo WhatsApp</small></span></label>
+      <label class="opt"><input type="radio" name="ent" value="correios"><span><b>Envio pelos Correios</b><small>Para todo o Brasil, PAC ou SEDEX</small></span></label>
+    </div>
+    <div id="ent-cep" class="row" hidden>
+      <label>CEP de destino<input id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+    </div>
+    <div id="ent-end" hidden>
+      <label>Endereço (rua, número e complemento)<input id="end" autocomplete="street-address" placeholder="Rua, número, complemento, bairro, cidade"></label>
+    </div>
+    <p class="hint" id="cep-info"></p>
+    <div class="opts" id="frete-opts" hidden></div>
+  </fieldset>
+
   <fieldset>
     <legend>Arquivos e referências</legend>
     <div class="drop" id="drop">
@@ -312,14 +354,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </fieldset>
 
   <fieldset class="only-pedido">
-    <legend>Entrega e pagamento</legend>
+    <legend>Pagamento</legend>
     <div class="row">
-      <label>Entrega<select id="entrega"><option>Retirada no ateliê</option><option>Entrega local</option><option>Envio pelos Correios / transportadora</option></select></label>
       <label>Pagamento<select id="pag"><option>Pix: 50% de entrada e 50% na entrega</option><option>Pix à vista (5% de desconto)</option><option>Cartão de crédito parcelado</option></select></label>
-    </div>
-    <div class="row">
-      <label>CEP<input id="cep" inputmode="numeric" autocomplete="postal-code"></label>
-      <label>Endereço de entrega<input id="end" autocomplete="street-address"></label>
     </div>
     <div class="row">
       <label><span>CPF ou CNPJ <span class="req">*</span></span><input id="doc" inputmode="numeric"></label>
@@ -369,7 +406,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
     <details><summary>Qual o prazo de produção?</summary><p>O prazo normal fica entre 10 e 20 dias depois da aprovação da arte. Para datas próximas, escolha o prazo prioritário ou urgente no orçamento, sujeito à agenda do ateliê.</p></details>
     <details><summary>O valor do orçamento é o final?</summary><p>É uma estimativa. O valor final é confirmado pelo WhatsApp depois que analisamos as referências, o tamanho e os detalhes da peça.</p></details>
     <details><summary>Como funciona o pagamento?</summary><p>Pedimos 50% de entrada por Pix para iniciar a produção e o restante na entrega. Também aceitamos Pix à vista com desconto e cartão de crédito parcelado.</p></details>
-    <details><summary>Vocês enviam para outras cidades?</summary><p>Sim. Enviamos pelos Correios ou por transportadora, com embalagem reforçada. O frete é calculado no fechamento do pedido.</p></details>
+    <details><summary>Vocês enviam para outras cidades?</summary><p>Sim, enviamos para todo o Brasil pelos Correios, com PAC ou SEDEX e embalagem reforçada. No orçamento, escolha "Envio pelos Correios" e digite o seu CEP para ver o frete estimado. O valor final é confirmado no fechamento do pedido.</p></details>
     <details><summary>Topo de bolo pode ir direto no bolo?</summary><p>A peça vai com espeto próprio para fixação. Recomendamos colocar o topo pouco antes da festa e não consumir a peça.</p></details>
   </div>
   <p class="hint" style="margin-top:14px">Respostas de exemplo, a ajustar conforme a política do ateliê.</p>
@@ -395,6 +432,22 @@ const WHATSAPP = '5511970840075'; // DDI + DDD + número, só dígitos
 const APPS_SCRIPT_URL = '';       // cole aqui a URL do Apps Script (termina em /exec); vazio = cliente anexa no WhatsApp
 const MAX_MB = 35;                // tamanho máximo por arquivo enviado ao Drive
 const MINIMO = 60;                // valor mínimo por pedido (R$)
+// ---- FRETE (estimado) ----
+// Valores em R$ por região de destino e faixa de peso: [até 500 g, até 1 kg, até 2 kg]. Acima de 2 kg: a combinar.
+// Base: tabelas de referência dos Correios (2026) para envio saindo de São Paulo, arredondadas para cima.
+// Confira de tempos em tempos na calculadora do Melhor Envio ou dos Correios e ajuste aqui.
+const FRETE = {
+  regioes: {
+    gsp:    { nome: 'São Paulo e Grande SP',       pac: [15, 16, 17], sedex: [10, 11, 12] },
+    isp:    { nome: 'interior de São Paulo',       pac: [16, 17, 18], sedex: [17, 19, 21] },
+    sulsud: { nome: 'Sul e Sudeste',               pac: [20, 22, 24], sedex: [30, 33, 36] },
+    cone:   { nome: 'Centro-Oeste e Nordeste',     pac: [24, 26, 28], sedex: [44, 46, 50] },
+    norte:  { nome: 'Norte',                       pac: [29, 31, 34], sedex: [52, 55, 60] }
+  },
+  faixas: [500, 1000, 2000],
+  pesoPorPeca: { per: 100, topo: 120, mini: 100, brin: 20 },  // gramas por unidade
+  embalagem: 100                                             // gramas da caixa e proteção
+};
 const MOSTRAR_ADICIONAIS = false; // true = mostra a etapa "Adicionais" no orçamento
 // ---- CUSTOS DE PRODUÇÃO (peças impressas) — troque aqui quando os preços mudarem ----
 const CUSTOS = {
@@ -479,6 +532,35 @@ function setCat(fromUser){
   $('hint-qtd').textContent=cm==='p'?'Desconto automático: '+[...FAIXAS].reverse().map(f=>`a partir de ${f[0]} unidades, ${Math.round(f[1]*100)}%`).join('; ')+'.':'';
 }
 
+let freteSel='pac',cepInfo='';
+function regiaoCEP(c){const n=parseInt(String(c).replace(/\D/g,'').slice(0,5),10);if(!(n>=1000))return null;
+  if(n<=9999)return'gsp';if(n<=19999)return'isp';if(n<=39999||(n>=80000))return'sulsud';
+  if((n>=66000&&n<=69999)||(n>=76800&&n<=77999))return'norte';return'cone'}
+function calcFrete(cat,q){
+  if(sel('ent')!=='correios')return null;
+  if(cat.m==='m')return{msg:'Maquetes são embaladas sob medida: o frete é combinado pelo WhatsApp.'};
+  const cep=$('cep').value.replace(/\D/g,'');if(cep.length!==8)return{msg:'Digite o CEP de destino para ver o frete.'};
+  const rg=regiaoCEP(cep);if(!rg)return{msg:'CEP inválido. Confira os números.'};
+  const peso=(FRETE.pesoPorPeca[cat.id]||100)*q+FRETE.embalagem,i=FRETE.faixas.findIndex(f=>peso<=f);
+  if(i<0)return{msg:`Pedido com cerca de ${(peso/1000).toFixed(1).replace('.',',')} kg: o frete é combinado pelo WhatsApp.`,regiao:FRETE.regioes[rg].nome};
+  return{regiao:FRETE.regioes[rg].nome,peso,pac:FRETE.regioes[rg].pac[i],sedex:FRETE.regioes[rg].sedex[i]};
+}
+function entTexto(r){const e=sel('ent');if(e==='local')return'Entrega em São Paulo (valor a combinar)';if(e!=='correios')return'Retirada no ateliê';
+  return r&&r.freteV?`Correios ${r.freteNome}, ${brl(r.freteV)} estimado`:'Correios (frete a combinar)'}
+function renderEntrega(r){
+  const e=sel('ent'),fr=r.fr;
+  $('ent-cep').hidden=e!=='correios';$('ent-end').hidden=e==='retirada';
+  const box=$('frete-opts');box.hidden=!(fr&&fr.pac);
+  if(fr&&fr.pac){box.innerHTML=[['pac','PAC','Econômico'],['sedex','SEDEX','Mais rápido']].map(([k,n,d])=>`<label class="opt"><input type="radio" name="frete" value="${k}"${freteSel===k?' checked':''}><span><b>${n} · ${brl(fr[k])}</b><small>${d}</small></span></label>`).join('')}
+  $('cep-info').textContent=e!=='correios'?'':fr&&fr.pac?`Destino: ${cepInfo||fr.regiao}. Valor estimado; o frete final é confirmado no fechamento do pedido.`:(fr&&fr.msg)||'';
+}
+let ultimoCep='';
+async function buscaCEP(){const c=$('cep').value.replace(/\D/g,'');if(c.length!==8||c===ultimoCep)return;ultimoCep=c;cepInfo='';
+  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);const res=await fetch(`https://viacep.com.br/ws/${c}/json/`,{signal:ctl.signal});clearTimeout(t);const d=await res.json();
+    if(d&&!d.erro){cepInfo=`${d.localidade}/${d.uf}`;if(!$('end').value.trim())$('end').value=[d.logradouro,d.bairro,`${d.localidade}/${d.uf}`].filter(Boolean).join(', ')+(d.logradouro?' (complete o número)':'')}
+    else cepInfo='CEP não encontrado, confira os números';
+  }catch(e){}
+  update()}
 function calc(){
   const cat=curCat();
   const ac=ACAB[cat.m].find(a=>a.id===sel('acab'))||ACAB[cat.m][0];
@@ -513,8 +595,10 @@ function calc(){
   if(cupomOk){const c=cupomOk;
     if(c.minimo&&tot<c.minimo)cupomAviso=`O cupom ${c.codigo} vale para pedidos a partir de ${brl(c.minimo)}.`;
     else{desconto=c.tipo==='valor'?Math.min(c.valor,tot):tot*c.valor/100;lines.push([`Cupom ${c.codigo} (${c.tipo==='valor'?'− '+brl(c.valor):String(c.valor).replace('.',',')+'%'})`,-desconto]);tot-=desconto}}
+  const fr=calcFrete(cat,q);let freteV=0,freteNome='';
+  if(fr&&fr.pac){freteNome=freteSel==='sedex'?'SEDEX':'PAC';freteV=fr[freteSel==='sedex'?'sedex':'pac'];lines.push([`Frete ${freteNome} (estimado)`,freteV]);tot+=freteV}
   if(modo==='ped'&&$('pag').selectedIndex===1){lines.push(['Desconto Pix à vista (5%)',-tot*.05]);tot*=.95}
-  return {cat,ac,es,L,P,H,q,pz,ext,lines,tot:Math.round(tot),desconto:Math.round(desconto*100)/100};
+  return {cat,ac,es,L,P,H,q,pz,ext,lines,tot:Math.round(tot),desconto:Math.round(desconto*100)/100,fr,freteV,freteNome};
 }
 
 const svg=$('draw');
@@ -595,7 +679,8 @@ function texto(r){
   t.push(`Ocasião: ${v('final')}`);if(r.desconto>0)t.push(`Cupom: ${cupomOk.codigo} (− ${brl(r.desconto)})`);
   t.push('',`*Valor estimado: ${brl(r.tot)}*`,'',`Nome: ${v('nome')}`,`WhatsApp: ${v('fone')}`);
   if(v('email'))t.push(`E-mail: ${v('email')}`);
-  if(modo==='ped'){t.push(`CPF/CNPJ: ${v('doc')}`,`Entrega: ${v('entrega')}`);if(v('end'))t.push(`Endereço: ${v('end')}${v('cep')?', CEP '+v('cep'):''}`);t.push(`Pagamento: ${v('pag')}`,'Condições aceitas: sim')}
+  t.push(`Entrega: ${entTexto(r)}`);if(sel('ent')!=='retirada'&&(v('end')||v('cep')))t.push(`Endereço: ${v('end')}${v('cep')?', CEP '+v('cep'):''}`);
+  if(modo==='ped'){t.push(`CPF/CNPJ: ${v('doc')}`,`Pagamento: ${v('pag')}`,'Condições aceitas: sim')}
   if(v('obs'))t.push('',`Descrição: ${v('obs')}`);
   const ok=arquivos.filter(a=>a.ok),pend=arquivos.filter(a=>!a.ok);
   if(ok.length){t.push('',`*Arquivos já enviados ao ateliê (${ok.length}):*`);for(const a of ok)t.push(`- ${a.f.name}`)}
@@ -620,7 +705,7 @@ function update(){
   $('s-k2').textContent=r.cat.m==='m'?'Escala':'Tamanho';
   $('s-esc').textContent=r.cat.m==='m'?r.es[0]:`${r.H} cm`;
   $('s-acab').textContent=r.ac.nome;
-  $('s-total').textContent=brl(r.tot);cupomStatus(r);
+  $('s-total').textContent=brl(r.tot);cupomStatus(r);renderEntrega(r);
   const box=$('lines');box.textContent='';
   for(const [k,v] of r.lines){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=k;b.textContent=v===null?'':(v<0?'− ':'')+brl(Math.abs(v));d.append(a,b);box.append(d)}
   if(arquivos.length){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent='Arquivos anexados';b.textContent=String(arquivos.length);d.append(a,b);box.append(d)}
@@ -629,7 +714,7 @@ function update(){
   $('wa').setAttribute('aria-disabled',f.length?'true':'false');
   $('wa').href=f.length?'#':`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto(r))}`;
   $('err').textContent=f.length?`Para enviar, preencha: ${f.join(', ')}.`:'';
-  try{const s={};for(const el of $('f').querySelectorAll('input,select,textarea'))if(el.id&&el.type!=='file')s[el.id]=el.type==='checkbox'?el.checked:el.value;s._cat=sel('cat');s._acab=sel('acab');s._ext=[...document.querySelectorAll('input[name=ext]:checked')].map(i=>i.value);localStorage.setItem('ce-orc2',JSON.stringify(s))}catch(e){}
+  try{const s={};for(const el of $('f').querySelectorAll('input,select,textarea'))if(el.id&&el.type!=='file')s[el.id]=el.type==='checkbox'?el.checked:el.value;s._cat=sel('cat');s._acab=sel('acab');s._ent=sel('ent');s._frete=freteSel;s._ext=[...document.querySelectorAll('input[name=ext]:checked')].map(i=>i.value);localStorage.setItem('ce-orc2',JSON.stringify(s))}catch(e){}
 }
 
 function setModo(m){setTimeout(()=>{try{numerar()}catch(e){}},0);
@@ -648,6 +733,7 @@ setCat(!saved);
 if(saved){
   for(const k in saved){const el=$(k);if(el&&!k.startsWith('_')){if(el.type==='checkbox')el.checked=!!saved[k];else el.value=saved[k]}}
   const a=document.querySelector(`input[name=acab][value="${saved._acab}"]`);if(a)a.checked=true;
+  {const en=document.querySelector(`input[name=ent][value="${saved._ent}"]`);if(en)en.checked=true;if(saved._frete)freteSel=saved._frete}
   for(const x of saved._ext||[]){const e=document.querySelector(`input[name=ext][value="${x}"]`);if(e)e.checked=true}
 }
 
@@ -683,7 +769,7 @@ async function registrar(r){
   if(salvo||!window.CE_DB)return;salvo=true;
   const v=id=>$(id).value.trim(),em=new Date().toISOString(),ped=modo==='ped';
   const p={num,tipo:ped?'Pedido':'Orçamento',criadoEm:em,atualizadoEm:em,status:'Recebido',nome:v('nome'),fone:v('fone'),email:v('email'),
-    doc:ped?v('doc'):'',entrega:ped?v('entrega'):'',endereco:ped?[v('end'),v('cep')&&'CEP '+v('cep')].filter(Boolean).join(', '):'',pagamento:ped?v('pag'):'',
+    doc:ped?v('doc'):'',entrega:entTexto(r).slice(0,80),endereco:sel('ent')!=='retirada'?[v('end'),v('cep')&&'CEP '+v('cep')].filter(Boolean).join(', '):'',pagamento:ped?v('pag'):'',
     peca:r.cat.nome,tamanho:r.cat.m==='m'?`${r.L} × ${r.P} × ${r.H} cm (escala ${r.es[0]})`:`${r.H} × ${r.L} cm`,acabamento:r.ac.nome,adicionais:r.ext.map(e=>e.nome).join(', '),
     qtd:r.q,prazo:r.pz[0],dataDesejada:v('data'),ocasiao:v('final'),obs:v('obs').slice(0,3900),arquivos:arquivos.map(a=>a.f.name).join('\n'),
     valorEstimado:r.tot,valorFinal:0,valorPago:0,previsao:'',notas:'',historico:[{status:'Recebido',em}],cupom:r.desconto>0&&cupomOk?cupomOk.codigo:'',desconto:r.desconto>0?r.desconto:0};
@@ -727,6 +813,8 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe(svg);
 if(!MOSTRAR_ADICIONAIS){$('fs-extras').hidden=true;$('fs-extras').style.display='none';for(const e of document.querySelectorAll('input[name=ext]'))e.checked=false}
 function numerar(){let n=0;for(const fs of document.querySelectorAll('#f fieldset')){const lg=fs.querySelector('legend');if(!lg.dataset.t)lg.dataset.t=lg.textContent;if(getComputedStyle(fs).display==='none')continue;lg.textContent=(++n)+'. '+lg.dataset.t}}
+$('f').addEventListener('change',e=>{if(e.target.name==='frete'){freteSel=e.target.value;update()}});
+$('cep').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;if(d.length===8)buscaCEP()});
 if(location.hash==='#pedido')setModo('ped');else update();
 numerar();
 }
@@ -744,6 +832,14 @@ const VITRINE = [
   {cat:'mini', titulo:'Miniaturas decorativas', texto:'Peças únicas para presentear, colecionar ou decorar.', foto:''},
   {cat:'arq',  titulo:'Maquetes', texto:'Arquitetônicas, de interiores, urbanísticas e volumétricas, em escala.', foto:''}
 ];
+
+// ---- PORTFÓLIO (galeria) ----
+// Enquanto a lista estiver vazia, a seção fica escondida no site.
+// Para mostrar: coloque as fotos na pasta img/ e adicione uma linha para cada peça, por exemplo:
+//   {foto:'img/vovo-maria.jpg', titulo:'Miniatura da vovó Maria', tipo:'Personagens', detalhe:'15 cm · pintura artística'},
+// tipo: Personagens, Pets, Topos de bolo, Brindes ou Maquetes (vira filtro automaticamente)
+const GALERIA = [
+];
 // ======================================
 const ICON = {
   per:'<rect x="30" y="104" width="60" height="10" rx="3" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><path d="M40 104q0-44 20-46t20 46z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="60" cy="42" r="20" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M42 38q4-20 18-20t18 20q-9-8-18-6t-18 6z" fill="var(--ink)"/><path d="M48 82q12 7 24 0" fill="none" stroke="var(--acc)" stroke-width="2.5"/>',
@@ -754,6 +850,22 @@ const ICON = {
 };
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('cards').innerHTML=VITRINE.map(v=>`<article class="card"><div class="pic">${v.foto?`<img src="${e(v.foto)}" alt="${e(v.titulo)}" loading="lazy">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[v.cat]||''}</svg>`}</div><div class="tx"><h3>${e(v.titulo)}</h3><p>${e(v.texto)}</p><a href="#orcamento" data-cat="${e(v.cat)}">Orçar ${e(v.titulo.toLowerCase())}</a></div></article>`).join('');
+if(GALERIA.length){
+  const $g=id=>document.getElementById(id);
+  $g('portfolio').hidden=false;$g('nav-port').hidden=false;
+  const tipos=['Todas',...new Set(GALERIA.map(g=>g.tipo).filter(Boolean))];let filtro='Todas',vis=[],cur=0;
+  const desenha=()=>{vis=GALERIA.filter(g=>filtro==='Todas'||g.tipo===filtro);
+    $g('gal').innerHTML=vis.map((g,i)=>`<button type="button" data-i="${i}" aria-label="Ampliar ${e(g.titulo)}"><img src="${e(g.foto)}" alt="${e(g.titulo)}" loading="lazy"><span>${e(g.titulo)}${g.detalhe?`<small>${e(g.detalhe)}</small>`:''}</span></button>`).join('');
+    $g('gal-filtros').innerHTML=tipos.length>2?tipos.map(t=>`<button type="button" data-t="${e(t)}" aria-pressed="${t===filtro}">${e(t)}</button>`).join(''):''};
+  const abre=i=>{cur=(i+vis.length)%vis.length;const g=vis[cur];$g('lb-img').src=g.foto;$g('lb-img').alt=g.titulo;$g('lb-cap').textContent=g.titulo+(g.detalhe?' · '+g.detalhe:'');$g('lb').hidden=false;$g('lb-x').focus()};
+  const fecha=()=>{$g('lb').hidden=true};
+  $g('gal').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b)abre(+b.dataset.i)});
+  $g('gal-filtros').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(b){filtro=b.dataset.t;desenha()}});
+  $g('lb-x').onclick=fecha;$g('lb-p').onclick=()=>abre(cur-1);$g('lb-n').onclick=()=>abre(cur+1);
+  $g('lb').addEventListener('click',ev=>{if(ev.target.id==='lb')fecha()});
+  document.addEventListener('keydown',ev=>{if($g('lb').hidden)return;if(ev.key==='Escape')fecha();if(ev.key==='ArrowLeft')abre(cur-1);if(ev.key==='ArrowRight')abre(cur+1)});
+  desenha();
+}
 document.getElementById('cards').addEventListener('click',ev=>{
   const a=ev.target.closest('a[data-cat]');if(!a)return;
   const r=document.querySelector(`input[name=cat][value="${a.dataset.cat}"]`);
