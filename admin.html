@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Painel do Ateliê</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1d1f'/%3E%3Cpath d='M8 23h16M8 20v6M24 20v6' stroke='%23ff5a1f' stroke-width='2'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23fff'/%3E%3Cpath d='M11 19q0-5 5-5t5 5z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
@@ -137,7 +138,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 <section class="login" id="login" hidden>
   <div class="lcard">
     <form id="flogin" novalidate>
-      <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg>Cota Escala Ateliê</a>
+      <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg>Cota &amp; Escala Ateliê</a>
       <h1>Painel do ateliê</h1>
       <label>E-mail<input id="lemail" type="email" autocomplete="username" required></label>
       <label>Senha<input id="lsenha" type="password" autocomplete="current-password" required></label>
@@ -354,7 +355,7 @@ function wa(){
   let f=$('p-fone').value.replace(/\D/g,'');if(f.length>=10&&f.length<=11)f='55'+f;
   const st=$('p-status').value,prev=$('p-previsao').value,nome=($('p-nome').value.trim().split(' ')[0])||'';
   const site=location.href.replace(/admin\.html.*$/,'').replace(/#.*$/,'');
-  const txt=`Olá${nome?', '+nome:''}! Aqui é da Cota Escala Ateliê.\nAtualização do seu pedido *${atual.num||''}*: *${st}*.\n${D.STATUS_TXT[st]||''}${prev?`\nPrevisão de entrega: ${dmy(prev)}.`:''}${atual.num?`\n\nAcompanhe em ${site}#acompanhar com o número do pedido e os 4 últimos dígitos do seu telefone.`:''}`;
+  const txt=`Olá${nome?', '+nome:''}! Aqui é da Cota & Escala Ateliê.\nAtualização do seu pedido *${atual.num||''}*: *${st}*.\n${D.STATUS_TXT[st]||''}${prev?`\nPrevisão de entrega: ${dmy(prev)}.`:''}${atual.num?`\n\nAcompanhe em ${site}#acompanhar com o número do pedido e os 4 últimos dígitos do seu telefone.`:''}`;
   const pc=pixCod();const txt2=pc?txt+`\n\n*Valor para pagamento: ${brl(num($('p-pixValor').value))}* (${PIXT[$('p-pixTipo').value]||'pagamento'}).\nPague pelo QR Code em ${site}#acompanhar ou use o Pix copia e cola abaixo:\n\n${pc}`:txt;
   const a=$('bwa');a.href=f.length>=12?`https://wa.me/${f}?text=${encodeURIComponent(txt2)}`:'#';a.setAttribute('aria-disabled',f.length<12||novo?'true':'false');a.style.opacity=f.length<12||novo?.5:1;
 }
