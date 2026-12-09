@@ -31,8 +31,7 @@
    PICTURE: desenho cotado que muda com a peça e as medidas, carimbo com o total
    COLOUR and TYPE: papel branco, grafite, laranja de marcador; Archivo + Archivo Narrow
    LAYOUT: formulário em uma coluna à esquerda, prancha fixa à direita; empilha no celular */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#f6f7f8,#1d2024);--ink:light-dark(#1b1d1f,#eceef0);--mute:light-dark(#5d636a,#a3a9b0);--line:light-dark(#d9dde1,#33383e);--grid:light-dark(#eef0f2,#202328);--acc:#ff5a1f;--accink:#ffffff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff7ea;--paper:#ffffff;--ink:#1d1a17;--mute:#4a443d;--line:#d8cbb6;--grid:#f3e8d6;--acc:#ff6b3d;--accink:#fff7ea;--acct:#7a1f2b;--accb:#1d1a17;--laranja:rgba(255,107,61,.22);--bordo:rgba(122,31,43,.16);--amarelo:#ffd45c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
@@ -58,7 +57,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .opt:has(input:checked){border-color:var(--ink);background:var(--paper)}
 .opt input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--acc);flex:none}
 .opt b{display:block;font-weight:600}.opt small{color:var(--mute);font-size:13px}
-.req{color:var(--acc)}
+.req{color:var(--acct)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 .drop{position:relative;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;background:var(--paper);display:grid;gap:4px;justify-items:center}
 .drop.over{border-color:var(--acc)}
@@ -85,7 +84,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .lines span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .actions{display:grid;gap:8px;border-bottom:0!important}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:10px;font:600 16px Archivo,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 16px;text-align:center}
-.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.btn.main{background:var(--accb);border-color:var(--accb);color:var(--accink)}
 .btn[aria-disabled=true]{opacity:.45}
 .msg{font-size:13px;color:var(--mute);margin:0;min-height:1.3em}
 .err{color:#d43a0f;font-size:13px;margin:0}
@@ -95,7 +94,7 @@ body.pedido .only-pedido{display:grid}body.modo-m .only-m{display:grid}
 @media(max-width:600px){.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}.fig{height:210px}}
 @media(prefers-reduced-motion:no-preference){.dim{transition:all .35s ease}}
 .sheet{top:84px}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:clip}
 .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 max(5vw,16px);max-width:calc(1240px + 10vw)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;white-space:nowrap}
@@ -127,7 +126,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg)}
 .step{padding:22px 20px;border-right:1px solid var(--line);display:grid;gap:6px;align-content:start}
 .step:last-child{border-right:0}
-.step .k{font:600 13px "Archivo Narrow",sans-serif;color:var(--acc)}
+.step .k{font:600 13px "Archivo Narrow",sans-serif;color:var(--acct)}
 .step h3{margin:0;font-size:18px}
 .step p{margin:0;color:var(--mute);font-size:15px}
 .dark{background:var(--ink);color:var(--bg)}
@@ -138,7 +137,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .faq details{border:1.5px solid var(--line);border-radius:12px;padding:0 18px;background:var(--bg)}
 .faq details[open]{border-color:var(--ink)}
 .faq summary{cursor:pointer;font-weight:600;padding:16px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
-.faq summary::after{content:"+";color:var(--acc);font-weight:800;font-size:20px;line-height:1}
+.faq summary::after{content:"+";color:var(--acct);font-weight:800;font-size:20px;line-height:1}
 .faq details[open] summary::after{content:"−"}
 .faq details p{margin:0 0 16px;color:var(--mute)}
 .contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
@@ -150,6 +149,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 .clist b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.foot .legal{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;padding-top:10px;border-top:1px solid var(--line)}.foot .legal a{color:var(--ink)}.foot .emp-l{width:100%}
+.skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-weight:600}.skip:focus{left:8px}
+.consent{display:grid;gap:10px;margin:4px 0 0}.consent a{color:var(--acct)}
 .menu a.entrar{border:1.5px solid var(--line);margin-left:6px}
 [hidden]{display:none!important}
 .chips-g{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
@@ -201,87 +203,186 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 @media(max-width:760px){.nav .wrap{flex-wrap:wrap;gap:0 12px;padding-block:8px}.menu{order:3;width:100%;margin:0 -12px}.nav .btn{margin-left:auto}.step{border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}}
 @media(max-width:420px){.card .tx{padding:12px}.card h3{font-size:16px}.card p{font-size:14px}.nav .btn span{display:none}}
 @media(prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}}
+/* ===== TEMA 2026: creme, contorno grosso, sombra carimbada ===== */
+body{background-color:var(--bg);background-image:radial-gradient(#ead9bf 1.2px,transparent 1.2px);background-size:22px 22px}
+h1,h2{letter-spacing:-.04em}
+h2{font-size:clamp(36px,4.6vw,60px);line-height:.96}
+mark{background:var(--amarelo);color:inherit;padding:0 .18em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nota{font-style:italic;font-weight:700;font-size:clamp(17px,1.8vw,21px);color:var(--acct);display:inline-block;transform:rotate(-3deg);margin:0}
+.sec-head{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 24px;margin-bottom:36px}
+.sec-head>div{max-width:720px}.sec-head p{font-size:18px;color:var(--mute)}
+.btn{border:2px solid var(--ink);border-radius:999px;font-weight:800;background:var(--paper);transition:transform .2s,box-shadow .2s}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--accink);box-shadow:4px 4px 0 var(--acc)}
+.btn:hover{transform:translate(-2px,-2px)}.btn.main:hover{box-shadow:6px 6px 0 var(--acc)}
+.btn.laranja{background:var(--acc);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn[aria-disabled=true]{transform:none;box-shadow:none}
+/* menu */
+.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:2px solid var(--ink)}
+.logo{font-size:19px}.logo svg{width:40px;height:40px}
+.menu a{font-weight:600;border-radius:999px;padding:10px 14px}.menu a:hover{background:var(--laranja)}
+/* capa */
+.hero{background:none;border-bottom:0;padding-top:clamp(28px,4vw,48px);padding-bottom:clamp(40px,6vw,80px)}
+.hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.etq{display:inline-flex;align-items:center;padding:8px 14px;background:#bfe6ff;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:14px;transform:rotate(-2deg);margin:0 0 22px}
+.hero h1{font-size:clamp(46px,7vw,100px);line-height:.92;letter-spacing:-.045em;margin-bottom:22px}
+.hero h1 mark{display:inline-block;transform:rotate(-2deg);border-radius:18px;padding:0 10px}
+.hero .lead{font-size:20px;opacity:1;color:var(--ink);max-width:520px}
+.cta{align-items:center;gap:18px}.cta .btn{min-width:0;min-height:58px;padding:0 28px;font-size:18px}
+.fotos{position:relative;min-height:540px}
+.pola{position:absolute;margin:0;background:#fff;border:2px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);padding:14px 14px 50px}
+.pola img{display:block;width:100%;object-fit:cover}
+.pola figcaption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-style:italic;font-weight:700;font-size:19px}
+.pola::before{content:"";position:absolute;top:-14px;left:36%;width:88px;height:28px;opacity:.88;transform:rotate(-6deg)}
+.pola.p1{right:6%;top:0;width:62%;transform:rotate(4deg)}.pola.p1 img{aspect-ratio:4/5}.pola.p1::before{background:#bfe6ff}
+.pola.p2{left:0;bottom:0;width:46%;transform:rotate(-7deg);padding-bottom:44px}.pola.p2 img{aspect-ratio:1}.pola.p2::before{background:var(--amarelo);transform:rotate(5deg)}
+.selo{position:absolute;right:0;bottom:36px;width:150px;height:150px;border-radius:50%;background:var(--acc);border:2px solid var(--ink);display:grid;place-items:center}
+.selo svg.giro{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){.pola.p1{animation:flu1 5s ease-in-out infinite}.pola.p2{animation:flu2 5s ease-in-out -2s infinite}.selo svg.giro{animation:gira 18s linear infinite}.faixa .corre{animation:corre 28s linear infinite}
+@keyframes flu1{50%{transform:rotate(4deg) translateY(-8px)}}@keyframes flu2{50%{transform:rotate(-7deg) translateY(-8px)}}@keyframes gira{to{transform:rotate(360deg)}}@keyframes corre{to{transform:translateX(-50%)}}}
+/* faixa */
+.faixa-box{overflow:hidden;padding:24px 0}
+.faixa{background:var(--ink);color:var(--bg);transform:rotate(-1.5deg);margin:0 -40px;overflow:hidden;border-block:2px solid var(--ink)}
+.faixa .corre{display:flex;width:max-content;gap:40px;padding:16px 0;font-weight:800;font-size:clamp(20px,2.4vw,28px);white-space:nowrap}
+.faixa i{font-style:normal;color:var(--amarelo)}.faixa i:nth-of-type(3n+2){color:var(--acc)}.faixa i:nth-of-type(3n){color:#bfe6ff}
+/* serviços */
+#servicos{padding-top:clamp(70px,8vw,110px)}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px}
+.card{background:var(--bordo);border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:24px;gap:12px;transform:rotate(-1.4deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.card:nth-child(2n){transform:rotate(1.2deg)}.card:nth-child(3n){transform:rotate(-.6deg)}
+.card:hover{transform:rotate(0) translateY(-6px)}
+.card .pic{aspect-ratio:auto;background:none;border:0;display:block}
+.card .pic svg{width:54px;height:54px}
+.card .tx{padding:0;gap:10px}
+.card h3{font-size:24px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.card p{color:var(--ink);font-size:16px}
+.card a{color:var(--acct);font-weight:800;text-decoration:none;padding-top:10px}.card a::after{content:" →"}
+/* carrossel */
+.car{position:relative;padding:14px;background:#fff;border:2px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink)}
+.car-vp{overflow:hidden;border-radius:18px;background:var(--ink)}
+.car-tr{display:flex;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.car-tr button{all:unset;flex:0 0 100%;cursor:zoom-in;display:block}
+.car-tr img{display:block;width:100%;height:clamp(320px,46vw,600px);object-fit:cover}
+.car-seta{position:absolute;top:50%;margin-top:-30px;width:60px;height:60px;border-radius:50%;border:2px solid var(--ink);background:var(--amarelo);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+.car-seta:hover{transform:translate(-2px,-2px)}.car-ant{left:30px}.car-prox{right:30px}
+.car-leg{position:absolute;left:34px;bottom:34px;margin:0;padding:8px 16px;background:var(--bg);border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:16px;transform:rotate(-2deg);max-width:calc(100% - 68px)}
+.car-dots{display:flex;justify-content:center;gap:10px;margin-top:26px}
+.car-dots button{height:16px;width:16px;padding:0;border-radius:999px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;transition:width .3s}
+.car-dots button[aria-current=true]{width:48px;background:var(--acc)}
+@media(max-width:600px){.car-seta{width:48px;height:48px;margin-top:-24px}.car-ant{left:22px}.car-prox{right:22px}.car-leg{left:24px;bottom:24px;font-size:14px}}
+/* como funciona */
+#como-funciona{background:var(--laranja)!important;border-block:2px solid var(--ink)}
+.steps{border:0;background:none;gap:22px}
+.step{background:var(--bg);border:2px solid var(--ink)!important;border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:24px;transform:rotate(-1deg)}
+.step:nth-child(2n){transform:rotate(1deg)}
+.step .k{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--amarelo);font:800 20px Archivo,sans-serif}
+.step h3{font-size:22px;font-weight:800;margin-top:10px}.step p{color:var(--ink);font-size:16px}
+/* orçamento */
+.tabs{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px}
+.tabs button{border-radius:999px;font-weight:700}
+fieldset{border-top:2px dashed var(--line)}
+legend{font:800 17px Archivo,sans-serif;color:var(--ink)}
+label{font-weight:600}
+input,select,textarea{border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-weight:500}
+.opt{border:2px solid var(--ink);border-radius:16px;background:var(--paper)}
+.opt:has(input:checked){background:var(--amarelo);border-color:var(--ink)}
+.opt small{color:var(--mute)}
+.drop{border:2px dashed var(--ink);border-radius:18px;background:var(--paper)}
+.files li{border:2px solid var(--ink);border-radius:14px;background:var(--paper)}
+.sheet{background:var(--paper);background-image:none;border:2px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.fig{background-color:var(--laranja);background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px);background-size:20px 20px}
+.stamp{border-top:2px solid var(--ink);background:var(--paper)}
+.stamp .k{color:var(--mute)}
+.total{background:var(--amarelo)}
+.crow input{border-radius:999px}
+/* acompanhar */
+.tcard{background:var(--paper);background-image:none;border:2px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.tcard .top{background:var(--laranja);border-bottom:2px solid var(--ink)}
+.tl li.ok::before{background:var(--ink)}.tl li.cur::before{background:var(--acc);border-color:var(--ink)}
+.tpix{border:2px solid var(--ink);border-radius:18px}
+/* dúvidas */
+#duvidas{background:none!important}
+#duvidas .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;align-items:start}
+#duvidas .sec-head{margin:0}
+.faq{max-width:none;gap:12px}
+.faq details{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:0 22px}
+.faq summary{font-weight:800;font-size:18px;padding:18px 0}
+.faq details p{color:var(--ink);font-size:16px}
+@media(max-width:860px){#duvidas .wrap{grid-template-columns:minmax(0,1fr)}}
+/* rodapé */
+.rodape{background:var(--ink);color:var(--bg);padding:clamp(48px,6vw,70px) max(5vw,16px) 28px}
+.rodape .wrap{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
+.rodape .marca{display:flex;align-items:center;gap:18px}
+.rodape .marca p{margin:0;font-weight:800;font-size:clamp(34px,4.6vw,58px);line-height:1;letter-spacing:-.03em}
+.rodape .cols{display:flex;gap:48px;flex-wrap:wrap;font-size:16px}
+.rodape .cols>div,.rodape nav{display:flex;flex-direction:column;gap:10px}
+.rodape .tit{font-weight:800;color:var(--amarelo)}
+.rodape a{color:var(--bg)}
+.rodape .redes{display:flex;gap:14px;margin-top:4px}
+.rodape .redes a{display:inline-flex;width:60px;height:60px;border-radius:50%;box-shadow:4px 4px 0 var(--amarelo);transition:transform .2s}
+.rodape .redes a:hover{transform:translate(-2px,-2px)}
+.rodape .redes img{width:60px;height:60px}
+.rodape .fim{max-width:1240px;margin:36px auto 0;padding-top:18px;border-top:1px solid #4a443d;font-size:13px;color:#cfc6b8;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.rodape .fim a{color:#cfc6b8}
+@media(max-width:760px){.menu{margin:0;width:100%}.nav .wrap{overflow:hidden}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fotos{min-height:460px;max-width:560px;margin:0 auto;width:100%}.hero h1{font-size:clamp(46px,12vw,80px)}}
+@media(max-width:520px){.fotos{min-height:380px}.selo{width:110px;height:110px}.pola figcaption{font-size:16px}}
+
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <nav class="nav"><div class="wrap">
   <a class="logo" href="#topo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1b1d1f"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#fff"/><path d="M11 19q0-5 5-5t5 5z" fill="#fff"/></svg>Cota &amp; Escala Ateliê</a>
-  <div class="menu"><a href="#portfolio" id="nav-port" hidden>Portfólio</a><a href="#servicos">Serviços</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Orçamento</a><a href="#acompanhar">Acompanhar pedido</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></div>
-  <a class="btn main wa-link" href="#contato" target="_blank" rel="noopener">WhatsApp</a>
+  <div class="menu"><a href="#servicos">O que fazemos</a><a href="#portfolio" id="nav-port" hidden>Peças</a><a href="#como-funciona">Como funciona</a><a href="#acompanhar">Acompanhar pedido</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></div>
+  <a class="btn laranja" href="#orcamento">Pedir orçamento</a>
 </div></nav>
 
+<main id="conteudo" tabindex="-1">
 <header class="band hero" id="topo"><div class="wrap">
   <div>
-    <p class="brand">Pintado à mão · envio para todo o Brasil</p>
-    <h1>Impressão 3D sob encomenda em São Paulo</h1>
-    <p class="lead">Miniaturas personalizadas de pessoas e pets, topos de bolo, brindes, enfeites e maquetes, impressos em resina e pintados à mão a partir de uma foto, de um desenho ou do seu arquivo 3D.</p>
-    <div class="cta"><a class="btn main" href="#orcamento">Fazer orçamento</a><a class="btn" href="#servicos">Ver o que fazemos</a></div>
+    <p class="etq">Ateliê de impressão 3D</p>
+    <h1>Sua ideia, só que <mark>pequenininha.</mark></h1>
+    <p class="lead">Miniaturas de gente e de pet, topos de bolo, brindes e enfeites. A gente modela a partir da sua foto, imprime em resina e pinta tudo à mão.</p>
+    <div class="cta"><a class="btn main" href="#orcamento">Quero a minha</a><p class="nota">orçamento na hora, sem cadastro!</p></div>
   </div>
-  <div class="scene"><svg viewBox="0 180 600 300" role="img" aria-label="Ilustração de um personagem, um topo de bolo e uma casinha impressos em 3D, com linhas de medida">
-    <defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--bg)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient></defs>
-    <ellipse cx="300" cy="440" rx="270" ry="26" fill="var(--line)" opacity=".6"/>
-    <!-- bolo com topo -->
-    <g>
-      <rect x="60" y="330" width="170" height="100" rx="10" fill="url(#gb)" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M60 362q21 16 42 0t43 0 43 0 42 0" fill="none" stroke="var(--acc)" stroke-width="3"/>
-      <rect x="48" y="424" width="194" height="12" rx="6" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/>
-      <g class="float"><line x1="145" y1="330" x2="145" y2="296" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M145 250l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="var(--acc)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="96" y="304" width="98" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
-      <text x="145" y="320" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="13" fill="var(--ink)">FELIZ 6 ANOS</text></g>
-    </g>
-    <!-- personagem -->
-    <g>
-      <rect x="262" y="410" width="120" height="22" rx="5" fill="var(--line)" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M282 410q0-90 40-96t40 96z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M296 360q26 14 52 0" fill="none" stroke="var(--acc)" stroke-width="3"/>
-      <circle cx="322" cy="262" r="46" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M280 250q8-44 42-44t42 44q-20-18-42-14t-42 14z" fill="var(--ink)"/>
-      <circle cx="306" cy="268" r="4.5" fill="var(--ink)"/><circle cx="338" cy="268" r="4.5" fill="var(--ink)"/>
-      <path d="M310 286q12 9 24 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
-      <g stroke="var(--acc)" stroke-width="1.6"><line x1="404" y1="432" x2="404" y2="216"/><line x1="396" y1="432" x2="412" y2="432"/><line x1="396" y1="216" x2="412" y2="216"/></g>
-      <text x="414" y="330" font-family="Archivo Narrow,sans-serif" font-weight="600" font-size="16" fill="var(--acc)">15 cm</text>
-    </g>
-    <!-- casinha -->
-    <g>
-      <polygon points="460,430 560,430 576,414 476,414" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/>
-      <rect x="470" y="356" width="80" height="62" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
-      <polygon points="550,356 568,342 568,402 550,418" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
-      <polygon points="462,358 510,318 558,358" fill="var(--acc)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-      <polygon points="510,318 528,304 576,344 558,358" fill="var(--ink)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
-      <rect x="500" y="384" width="20" height="34" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
-      <rect x="478" y="372" width="14" height="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
-      <text x="512" y="456" text-anchor="middle" font-family="Archivo Narrow,sans-serif" font-weight="600" font-size="15" fill="var(--acc)">esc. 1:100</text>
-    </g>
-    <g font-family="Archivo Narrow,sans-serif" font-size="14" fill="var(--mute)"><text x="20" y="204">Prancha 01 · peças sob encomenda</text></g>
-  </svg></div>
+  <div class="fotos">
+    <figure class="pola p1"><img src="img/galeria/enfeites-arvore.jpg" alt="Enfeites de resina pintados à mão pendurados numa árvore de Natal"><figcaption>Natal no ateliê</figcaption></figure>
+    <figure class="pola p2"><img src="img/galeria/enfeites-colecao.jpg" alt="Seis enfeites pintados à mão sobre a mesa"><figcaption>6 modelinhos</figcaption></figure>
+    <div class="selo" aria-hidden="true"><svg class="giro" viewBox="0 0 150 150"><defs><path id="ce-circ" d="M75 75 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0"/></defs><text font-family="Archivo, sans-serif" font-weight="800" font-size="14" letter-spacing="3" fill="#1d1a17"><textPath href="#ce-circ">PINTADO À MÃO • FEITO EM SP • </textPath></text></svg><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1d1a17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9.5 9.5-4 1 1-4z"/><path d="M7.5 16.5c-1 2-2.5 3.5-4.5 4 0-2 .5-4 2.5-5"/></svg></div>
+  </div>
 </div></header>
+<div class="faixa-box" aria-hidden="true"><div class="faixa"><div class="corre"><span>miniaturas de pet</span><i>✶</i><span>topos de bolo</span><i>✶</i><span>brindes de festa</span><i>✶</i><span>enfeites de Natal</span><i>✶</i><span>maquetes</span><i>✶</i><span>miniaturas de gente</span><i>✶</i><span>miniaturas de pet</span><i>✶</i><span>topos de bolo</span><i>✶</i><span>brindes de festa</span><i>✶</i><span>enfeites de Natal</span><i>✶</i><span>maquetes</span><i>✶</i><span>miniaturas de gente</span><i>✶</i></div></div></div>
 
 <section class="band" id="portfolio" hidden><div class="wrap">
-  <div class="sec-head"><h2>Peças do ateliê</h2><p>Algumas encomendas que já saíram daqui. Toque numa foto para ver maior.</p></div>
-  <div class="chips-g" id="gal-filtros"></div>
-  <div class="gal" id="gal"></div>
+  <div class="sec-head"><h2>Saiu do forno<span style="color:var(--acc)">.</span></h2><p class="nota">fotos de verdade, juramos</p></div>
+  <div class="car" id="car" aria-roledescription="carrossel" aria-label="Peças do ateliê">
+    <div class="car-vp"><div class="car-tr" id="car-tr"></div></div>
+    <button type="button" class="car-seta car-ant" id="car-ant" aria-label="Foto anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="car-seta car-prox" id="car-prox" aria-label="Próxima foto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="car-leg" id="car-leg" aria-live="polite"></p>
+  </div>
+  <div class="car-dots" id="car-dots" role="group" aria-label="Escolher foto"></div>
 </div></section>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada"><button type="button" class="lb-x" id="lb-x" aria-label="Fechar">Fechar</button><button type="button" class="lb-n lb-p" id="lb-p" aria-label="Foto anterior">‹</button><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button type="button" class="lb-n lb-nx" id="lb-n" aria-label="Próxima foto">›</button></div>
 
 <section class="band" id="servicos"><div class="wrap">
-  <div class="sec-head"><h2>O que fazemos</h2><p>Somos um ateliê de impressão 3D sob encomenda em São Paulo. Cada peça é modelada, impressa em resina e pintada à mão, no tamanho e nas cores que você escolher, e enviamos para todo o Brasil.</p></div>
+  <div class="sec-head"><div><h2>O que sai da nossa bancada</h2><p>Somos um ateliê de impressão 3D sob encomenda em São Paulo. Cada peça é modelada, impressa em resina e pintada à mão, e enviamos para todo o Brasil.</p></div><p class="nota">escolhe o seu ↓</p></div>
   <div class="cards" id="cards"></div>
 </div></section>
 
 <section class="band" id="como-funciona" style="background:var(--paper)"><div class="wrap">
-  <div class="sec-head"><h2>Como funciona</h2><p>Do primeiro contato à entrega, você acompanha cada etapa pelo WhatsApp.</p></div>
+  <div class="sec-head"><div><h2>Do print do celular para a sua estante</h2><p>Você aprova o modelo antes de a gente imprimir. Sem surpresa no final.</p></div></div>
   <div class="steps">
-    <div class="step"><span class="k">Etapa 1</span><h3>Conte sua ideia</h3><p>Preencha o orçamento e anexe fotos de referência ou o arquivo STL ou SketchUp.</p></div>
-    <div class="step"><span class="k">Etapa 2</span><h3>Receba o valor</h3><p>Analisamos o pedido e confirmamos o valor final e o prazo pelo WhatsApp.</p></div>
-    <div class="step"><span class="k">Etapa 3</span><h3>Aprove a arte</h3><p>Com a entrada paga, mostramos o modelo 3D para você aprovar antes de imprimir.</p></div>
-    <div class="step"><span class="k">Etapa 4</span><h3>Impressão e entrega</h3><p>Imprimimos, pintamos e embalamos. Você retira no ateliê ou recebe em casa.</p></div>
+    <div class="step"><span class="k">1</span><h3>Conte sua ideia</h3><p>Preencha o orçamento e anexe fotos de referência ou o arquivo STL ou SketchUp.</p></div>
+    <div class="step"><span class="k">2</span><h3>Receba o valor</h3><p>Analisamos o pedido e confirmamos o valor final e o prazo pelo WhatsApp.</p></div>
+    <div class="step"><span class="k">3</span><h3>Aprove a arte</h3><p>Com a entrada paga, mostramos o modelo 3D para você aprovar antes de imprimir.</p></div>
+    <div class="step"><span class="k">4</span><h3>Impressão e entrega</h3><p>Imprimimos, pintamos e embalamos. Você retira no ateliê ou recebe em casa.</p></div>
   </div>
 </div></section>
 
 <section class="band" id="orcamento"><div class="wrap">
-  <div class="sec-head"><h2>Faça seu orçamento</h2><p>Escolha a peça, informe o tamanho e anexe seus arquivos. O valor estimado aparece na hora e o pedido segue para o nosso WhatsApp.</p></div>
+  <div class="sec-head"><div><h2>Quanto custa o seu <mark>mini?</mark></h2><p>Escolha a peça, informe o tamanho e anexe seus arquivos. O valor estimado aparece na hora e a conversa continua no WhatsApp.</p></div><p class="nota">primeira compra? cupom PRIMEIRA10</p></div>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-orc" aria-selected="true">Orçamento</button>
     <button role="tab" id="t-ped" aria-selected="false">Pedido de compra</button>
@@ -371,10 +472,14 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
       <label>Pagamento<select id="pag"><option>Pix: 50% de entrada e 50% na entrega</option><option>Pix à vista (5% de desconto)</option><option>Cartão de crédito parcelado</option></select></label>
     </div>
     <div class="row">
-      <label><span>CPF ou CNPJ <span class="req">*</span></span><input id="doc" inputmode="numeric"></label>
+      <label>CPF ou CNPJ (opcional, só se quiser nota fiscal no seu nome)<input id="doc" inputmode="numeric" autocomplete="off"></label>
     </div>
-    <label class="opt"><input type="checkbox" id="aceite"><span><b>Li e concordo com as condições</b><small>A produção começa após a aprovação da arte ou do modelo e o pagamento da entrada. O valor final é confirmado pelo ateliê depois da análise dos arquivos e referências.</small></span></label>
+    <label class="opt"><input type="checkbox" id="aceite"><span><b>Li e concordo com os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="trocas-e-reembolso.html" target="_blank">política de trocas e reembolso</a></b><small>A produção começa após a aprovação da arte ou do modelo e o pagamento da entrada. O valor final é confirmado pelo ateliê depois da análise dos arquivos e referências.</small></span></label>
   </fieldset>
+  <div class="consent">
+    <label class="opt"><input type="checkbox" id="priv"><span><b>Li a <a href="privacidade.html" target="_blank">Política de Privacidade</a> <span class="req">*</span></b><small>Seus dados são usados só para responder este pedido e produzir a peça.</small></span></label>
+    <label class="opt"><input type="checkbox" id="fotos"><span><b>Autorizo publicar fotos da peça pronta (opcional)</b><small>No portfólio e no Instagram do ateliê, sem seu nome, telefone ou endereço. Você pode pedir a remoção quando quiser.</small></span></label>
+  </div>
   <p class="err" id="err" role="alert"></p>
 </form>
 
@@ -400,7 +505,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 
 <section class="band" id="acompanhar"><div class="wrap track">
   <div>
-    <div class="sec-head"><h2>Acompanhe seu pedido</h2><p>Use o número que aparece na mensagem do WhatsApp e os 4 últimos dígitos do telefone informado no pedido.</p></div>
+    <div class="sec-head"><div><h2>Como está o meu <mark>mini?</mark></h2><p>Use o número que veio na mensagem do WhatsApp e os 4 últimos dígitos do telefone informado no pedido.</p></div></div>
     <form class="tform" id="ftrack" novalidate>
       <label>Número do pedido<input id="tnum" autocomplete="off" autocapitalize="characters" placeholder="Ex.: CE261126-AB12"></label>
       <label>4 últimos dígitos do WhatsApp<input id="tf4" inputmode="numeric" maxlength="4" placeholder="0075"></label>
@@ -412,7 +517,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
 </div></section>
 
 <section class="band" id="duvidas" style="background:var(--paper)"><div class="wrap">
-  <div class="sec-head"><h2>Dúvidas frequentes</h2></div>
+  <div class="sec-head"><h2>Perguntas que todo mundo faz</h2></div>
   <div class="faq">
     <details><summary>Preciso ter o arquivo 3D?</summary><p>Não. Você pode mandar só fotos ou um desenho, e nós fazemos a modelagem. Se já tiver o arquivo em STL ou SketchUp, é só anexar no orçamento.</p></details>
     <details><summary>Qual o prazo de produção?</summary><p>O prazo normal fica entre 10 e 20 dias depois da aprovação da arte. Para datas próximas, escolha o prazo prioritário ou urgente no orçamento, sujeito à agenda do ateliê.</p></details>
@@ -424,18 +529,21 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:bal
   </div>
 </div></section>
 
-<section class="band dark contact" id="contato"><div class="wrap">
-  <div><h2>Vamos tirar sua ideia do papel?</h2><p class="lead">Chame no WhatsApp ou acompanhe as peças mais recentes no Instagram.</p>
-  <div class="cta"><a class="btn main wa-link" href="#contato" target="_blank" rel="noopener">Conversar no WhatsApp</a></div></div>
-  <div class="clist">
-    <a class="wa-link" href="#contato" target="_blank" rel="noopener"><span>WhatsApp</span><b id="c-fone">-</b></a>
-    <a href="https://www.instagram.com/cotaescala.atelie/" target="_blank" rel="noopener"><span>Instagram</span><b>@cotaescala.atelie</b></a>
-    <div><span>Atendimento</span><b id="c-hor">-</b></div>
-    <div><span>Local</span><b id="c-local">-</b></div>
-  </div>
-</div></section>
 
-<footer class="band foot"><div class="wrap"><span>© <span id="ano"></span> Cota &amp; Escala Ateliê · Impressão 3D sob encomenda em São Paulo</span><span>Valores do orçamento são estimativas sujeitas à confirmação.</span></div></footer>
+
+</main>
+<footer class="rodape" id="contato"><div class="wrap">
+  <div class="marca"><svg width="72" height="72" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><rect width="32" height="32" rx="7" fill="#fff7ea"/><path d="M8 23h16M8 20v6M24 20v6" stroke="#ff5a1f" stroke-width="2"/><circle cx="16" cy="10" r="4" fill="#1d1a17"/><path d="M11 19q0-5 5-5t5 5z" fill="#1d1a17"/></svg><p>Cota &amp; Escala Ateliê</p></div>
+  <div class="cols">
+    <div><span class="tit">Fala com a gente</span>
+      <div class="redes"><a class="wa-link" href="#contato" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp" title="WhatsApp (11) 97084-0075"><img src="img/icones/whatsapp.png" alt=""></a><a href="https://www.instagram.com/cotaescala.atelie/" target="_blank" rel="noopener" aria-label="Instagram @cotaescala.atelie" title="@cotaescala.atelie"><img src="img/icones/instagram.png" alt=""></a></div>
+    </div>
+    <nav aria-label="Documentos legais"><span class="tit">Letras miúdas</span><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="trocas-e-reembolso.html">Trocas e reembolso</a><a href="cookies.html">Cookies</a></nav>
+  </div>
+</div>
+<div class="fim"><span>© <span id="ano"></span> Cota &amp; Escala Ateliê · Impressão 3D sob encomenda em São Paulo · Valores do orçamento são estimativas sujeitas à confirmação.</span><span class="emp-l"><span data-emp-line="razao"><span data-emp="razao"></span> · </span><span data-emp-line="doc">CNPJ/CPF <span data-emp="doc"></span> · </span><span data-emp-line="endereco"><span data-emp="endereco"></span> · </span><span data-emp-line="email"><a data-emp="email" href="#"></a></span></span></div>
+</footer>
+<script src="js/legal.js"></script>
 
 <script>
 {
@@ -694,7 +802,8 @@ function texto(r){
   t.push('',`*Valor estimado: ${brl(r.tot)}*`,'',`Nome: ${v('nome')}`,`WhatsApp: ${v('fone')}`);
   if(v('email'))t.push(`E-mail: ${v('email')}`);
   t.push(`Entrega: ${entTexto(r)}`);if(sel('ent')!=='retirada'&&(v('end')||v('cep')))t.push(`Endereço: ${v('end')}${v('cep')?', CEP '+v('cep'):''}`);
-  if(modo==='ped'){t.push(`CPF/CNPJ: ${v('doc')}`,`Pagamento: ${v('pag')}`,'Condições aceitas: sim')}
+  if(modo==='ped'){if(v('doc'))t.push(`CPF/CNPJ: ${v('doc')}`);t.push(`Pagamento: ${v('pag')}`,'Termos e política de trocas: aceitos')}
+  t.push(`Publicar fotos da peça: ${$('fotos').checked?'autorizo':'não autorizo'}`);
   if(v('obs'))t.push('',`Descrição: ${v('obs')}`);
   const ok=arquivos.filter(a=>a.ok),pend=arquivos.filter(a=>!a.ok);
   if(ok.length){t.push('',`*Arquivos já enviados ao ateliê (${ok.length}):*`);for(const a of ok)t.push(`- ${a.f.name}`)}
@@ -708,7 +817,9 @@ function falta(){
   const f=[];
   if(!$('nome').value.trim())f.push('nome');
   if($('fone').value.replace(/\D/g,'').length<10)f.push('WhatsApp com DDD');
-  if(modo==='ped'){if($('doc').value.replace(/\D/g,'').length<11)f.push('CPF ou CNPJ');if(!$('aceite').checked)f.push('aceite das condições')}
+  {const d=$('doc').value.replace(/\D/g,'');if(modo==='ped'&&d&&d.length!==11&&d.length!==14)f.push('CPF ou CNPJ válido (ou deixe em branco)')}
+  if(modo==='ped'&&!$('aceite').checked)f.push('aceite dos termos');
+  if(!$('priv').checked)f.push('ciência da Política de Privacidade');
   return f;
 }
 
@@ -728,7 +839,7 @@ function update(){
   $('wa').setAttribute('aria-disabled',f.length?'true':'false');
   $('wa').href=f.length?'#':`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto(r))}`;
   $('err').textContent=f.length?`Para enviar, preencha: ${f.join(', ')}.`:'';
-  try{const s={};for(const el of $('f').querySelectorAll('input,select,textarea'))if(el.id&&el.type!=='file')s[el.id]=el.type==='checkbox'?el.checked:el.value;s._cat=sel('cat');s._acab=sel('acab');s._ent=sel('ent');s._frete=freteSel;s._ext=[...document.querySelectorAll('input[name=ext]:checked')].map(i=>i.value);localStorage.setItem('ce-orc2',JSON.stringify(s))}catch(e){}
+  try{const s={};for(const el of $('f').querySelectorAll('input,select,textarea'))if(el.id&&el.type!=='file'&&!['doc','end','email','priv','aceite','fotos'].includes(el.id))s[el.id]=el.type==='checkbox'?el.checked:el.value;s._cat=sel('cat');s._acab=sel('acab');s._ent=sel('ent');s._frete=freteSel;s._ext=[...document.querySelectorAll('input[name=ext]:checked')].map(i=>i.value);localStorage.setItem('ce-orc2',JSON.stringify(s))}catch(e){}
 }
 
 function setModo(m){setTimeout(()=>{try{numerar()}catch(e){}},0);
@@ -785,7 +896,7 @@ async function registrar(r){
   const p={num,tipo:ped?'Pedido':'Orçamento',criadoEm:em,atualizadoEm:em,status:'Recebido',nome:v('nome'),fone:v('fone'),email:v('email'),
     doc:ped?v('doc'):'',entrega:entTexto(r).slice(0,80),endereco:sel('ent')!=='retirada'?[v('end'),v('cep')&&'CEP '+v('cep')].filter(Boolean).join(', '):'',pagamento:ped?v('pag'):'',
     peca:r.cat.nome,tamanho:r.cat.m==='m'?`${r.L} × ${r.P} × ${r.H} cm (escala ${r.es[0]})`:`${r.H} × ${r.L} cm`,acabamento:r.ac.nome,adicionais:r.ext.map(e=>e.nome).join(', '),
-    qtd:r.q,prazo:r.pz[0],dataDesejada:v('data'),ocasiao:v('final'),obs:v('obs').slice(0,3900),arquivos:arquivos.map(a=>a.f.name).join('\n'),
+    qtd:r.q,prazo:r.pz[0],dataDesejada:v('data'),ocasiao:v('final'),obs:(v('obs')+`\n[Publicar fotos da peça: ${$('fotos').checked?'autorizado':'não autorizado'}]`).trim().slice(0,3900),arquivos:arquivos.map(a=>a.f.name).join('\n'),
     valorEstimado:r.tot,valorFinal:0,valorPago:0,previsao:'',notas:'',historico:[{status:'Recebido',em}],cupom:r.desconto>0&&cupomOk?cupomOk.codigo:'',desconto:r.desconto>0?r.desconto:0};
   const LIM={nome:120,fone:30,email:120,doc:30,endereco:300,pagamento:120,obs:3900,arquivos:2900,adicionais:400,ocasiao:80};for(const k in LIM)p[k]=String(p[k]||'').slice(0,LIM[k]);
   try{await window.CE_DB.criarPedido(p);try{localStorage.setItem('ce-ultimo',JSON.stringify({num,f4:p.fone.replace(/\D/g,'').slice(-4)}))}catch(e){}window.dispatchEvent(new Event('ce-pedido'))}
@@ -863,29 +974,36 @@ const GALERIA = [
 ];
 // ======================================
 const ICON = {
-  per:'<rect x="30" y="104" width="60" height="10" rx="3" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><path d="M40 104q0-44 20-46t20 46z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="60" cy="42" r="20" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M42 38q4-20 18-20t18 20q-9-8-18-6t-18 6z" fill="var(--ink)"/><path d="M48 82q12 7 24 0" fill="none" stroke="var(--acc)" stroke-width="2.5"/>',
-  topo:'<rect x="18" y="80" width="84" height="34" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M18 92q10 8 21 0t21 0 21 0 21 0" fill="none" stroke="var(--acc)" stroke-width="2.5"/><line x1="60" y1="80" x2="60" y2="58" stroke="var(--ink)" stroke-width="2"/><path d="M60 20l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="var(--acc)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>',
-  brin:'<circle cx="38" cy="30" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="38" y1="39" x2="38" y2="52" stroke="var(--ink)" stroke-width="2"/><rect x="22" y="52" width="32" height="40" rx="8" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/><circle cx="82" cy="40" r="9" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="82" y1="49" x2="82" y2="62" stroke="var(--ink)" stroke-width="2"/><path d="M82 62l16 18-16 22-16-22z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>',
-  mini:'<rect x="34" y="102" width="52" height="10" rx="3" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><path d="M40 102l6-34h28l6 34z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="60" cy="48" r="20" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/><path d="M50 44q10-12 20 0" fill="none" stroke="var(--ink)" stroke-width="2"/>',
-  arq:'<polygon points="20,104 90,104 102,94 32,94" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><rect x="28" y="56" width="56" height="42" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><polygon points="84,56 96,46 96,88 84,98" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><polygon points="22,58 56,28 90,58" fill="var(--acc)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><polygon points="56,28 68,18 100,48 90,58" fill="var(--ink)"/><rect x="48" y="74" width="14" height="24" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>'
+  per:'<g stroke="#7a1f2b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="8"/><path d="M10 42c1-9 6-14 14-14s13 5 14 14"/><path d="M8 44h32"/></g>',
+  topo:'<g stroke="#7a1f2b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26h32v16H8z"/><path d="M8 32c4 3 8 3 12 0s8-3 12 0 6 2 8 0"/><path d="M24 26V12"/><path d="M24 4l2.5 5 5.5.8-4 3.9 1 5.3-5-2.6-5 2.6 1-5.3-4-3.9 5.5-.8z"/></g>',
+  brin:'<g stroke="#7a1f2b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h32v8H8z"/><path d="M11 26v16h26V26"/><path d="M24 18v24"/><path d="M24 18c-4-8-12-8-10-2 1 2 6 2 10 2 4 0 9 0 10-2 2-6-6-6-10 2z"/></g>',
+  mini:'<g stroke="#7a1f2b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l5 10 11 1.6-8 7.8 2 11-10-5.3-10 5.3 2-11-8-7.8 11-1.6z"/><path d="M14 44h20"/></g>',
+  arq:'<g stroke="#7a1f2b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24l18-14 18 14"/><path d="M10 21v20h28V21"/><path d="M20 41V30h8v11"/></g>'
 };
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('cards').innerHTML=VITRINE.map(v=>`<article class="card"><div class="pic">${v.foto?`<img src="${e(v.foto)}" alt="${e(v.titulo)}" loading="lazy">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[v.cat]||''}</svg>`}</div><div class="tx"><h3>${e(v.titulo)}</h3><p>${e(v.texto)}</p><a href="#orcamento" data-cat="${e(v.cat)}">Orçar ${e(v.titulo.toLowerCase())}</a></div></article>`).join('');
+document.getElementById('cards').innerHTML=VITRINE.map(v=>`<article class="card"><div class="pic">${v.foto?`<img src="${e(v.foto)}" alt="${e(v.titulo)}" loading="lazy">`:`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[v.cat]||''}</svg>`}</div><div class="tx"><h3>${e(v.titulo)}</h3><p>${e(v.texto)}</p><a href="#orcamento" data-cat="${e(v.cat)}">Orçar ${e(v.titulo.toLowerCase())}</a></div></article>`).join('');
 if(GALERIA.length){
   const $g=id=>document.getElementById(id);
   $g('portfolio').hidden=false;$g('nav-port').hidden=false;
-  const tipos=['Todas',...new Set(GALERIA.map(g=>g.tipo).filter(Boolean))];let filtro='Todas',vis=[],cur=0;
-  const desenha=()=>{vis=GALERIA.filter(g=>filtro==='Todas'||g.tipo===filtro);
-    $g('gal').innerHTML=vis.map((g,i)=>`<button type="button" data-i="${i}" aria-label="Ampliar ${e(g.titulo)}"><img src="${e(g.foto)}" alt="${e(g.titulo+' · impressão 3D pintada à mão, Cota & Escala Ateliê')}" loading="lazy"><span>${e(g.titulo)}${g.detalhe?`<small>${e(g.detalhe)}</small>`:''}</span></button>`).join('');
-    $g('gal-filtros').innerHTML=tipos.length>2?tipos.map(t=>`<button type="button" data-t="${e(t)}" aria-pressed="${t===filtro}">${e(t)}</button>`).join(''):''};
-  const abre=i=>{cur=(i+vis.length)%vis.length;const g=vis[cur];$g('lb-img').src=g.foto;$g('lb-img').alt=g.titulo;$g('lb-cap').textContent=g.titulo+(g.detalhe?' · '+g.detalhe:'');$g('lb').hidden=false;$g('lb-x').focus()};
-  const fecha=()=>{$g('lb').hidden=true};
-  $g('gal').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b)abre(+b.dataset.i)});
-  $g('gal-filtros').addEventListener('click',ev=>{const b=ev.target.closest('button[data-t]');if(b){filtro=b.dataset.t;desenha()}});
-  $g('lb-x').onclick=fecha;$g('lb-p').onclick=()=>abre(cur-1);$g('lb-n').onclick=()=>abre(cur+1);
+  const n=GALERIA.length;let cur=0,lbI=0,ultimo=0;
+  $g('car-tr').innerHTML=GALERIA.map((g,k)=>`<button type="button" data-i="${k}" aria-label="Ampliar foto: ${e(g.titulo)}" ${k?'tabindex="-1"':''}><img src="${e(g.foto)}" alt="${e(g.titulo+' · impressão 3D pintada à mão, Cota & Escala Ateliê')}" ${k>1?'loading="lazy"':''}></button>`).join('');
+  $g('car-dots').innerHTML=GALERIA.map((g,k)=>`<button type="button" data-k="${k}" aria-label="Ver foto ${k+1} de ${n}: ${e(g.titulo)}"></button>`).join('');
+  const vai=k=>{cur=(k+n)%n;$g('car-tr').style.transform=`translateX(-${cur*100}%)`;
+    $g('car-tr').querySelectorAll('button').forEach((b,x)=>b.tabIndex=x===cur?0:-1);
+    $g('car-dots').querySelectorAll('button').forEach((b,x)=>b.setAttribute('aria-current',x===cur));
+    const g=GALERIA[cur];$g('car-leg').textContent=`${cur+1}/${n} · ${g.titulo}`};
+  const mexeu=()=>{ultimo=Date.now()};
+  $g('car-ant').onclick=()=>{mexeu();vai(cur-1)};$g('car-prox').onclick=()=>{mexeu();vai(cur+1)};
+  $g('car-dots').addEventListener('click',ev=>{const b=ev.target.closest('button[data-k]');if(b){mexeu();vai(+b.dataset.k)}});
+  const parado=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!parado)setInterval(()=>{if(Date.now()-ultimo>8000&&$g('lb').hidden&&!$g('car').matches(':hover,:focus-within'))vai(cur+1)},4000);
+  vai(0);
+  const abre=i=>{if($g('lb').hidden)volta=document.activeElement;lbI=(i+n)%n;const g=GALERIA[lbI];$g('lb-img').src=g.foto;$g('lb-img').alt=g.titulo;$g('lb-cap').textContent=g.titulo+(g.detalhe?' · '+g.detalhe:'');$g('lb').hidden=false;$g('lb-x').focus()};
+  let volta=null;const fecha=()=>{$g('lb').hidden=true;vai(lbI);if(volta&&volta.focus)volta.focus()};
+  $g('car-tr').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b){mexeu();abre(+b.dataset.i)}});
+  $g('lb-x').onclick=fecha;$g('lb-p').onclick=()=>abre(lbI-1);$g('lb-n').onclick=()=>abre(lbI+1);
   $g('lb').addEventListener('click',ev=>{if(ev.target.id==='lb')fecha()});
-  document.addEventListener('keydown',ev=>{if($g('lb').hidden)return;if(ev.key==='Escape')fecha();if(ev.key==='ArrowLeft')abre(cur-1);if(ev.key==='ArrowRight')abre(cur+1)});
-  desenha();
+  document.addEventListener('keydown',ev=>{if($g('lb').hidden)return;if(ev.key==='Escape')fecha();if(ev.key==='ArrowLeft')abre(lbI-1);if(ev.key==='ArrowRight')abre(lbI+1)});
 }
 document.getElementById('cards').addEventListener('click',ev=>{
   const a=ev.target.closest('a[data-cat]');if(!a)return;
@@ -893,14 +1011,11 @@ document.getElementById('cards').addEventListener('click',ev=>{
   if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}
 });
 for(const a of document.querySelectorAll('.wa-link'))a.href=`https://wa.me/${WA}?text=${encodeURIComponent('Olá! Vim pelo site da Cota & Escala Ateliê e gostaria de conversar sobre uma encomenda.')}`;
-document.getElementById('c-fone').textContent=CONTATO.fone;
-document.getElementById('c-hor').textContent=CONTATO.horario;
-document.getElementById('c-local').textContent=CONTATO.local;
 document.getElementById('ano').textContent=new Date().getFullYear();
 }
 </script>
 <script type="module">
-import * as D from './js/dados.js?v=20261202';
+import * as D from './js/dados.js?v=20261209';
 import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
 import { PIX, WHATSAPP_ATELIE } from './js/config.js?v=20261201';
 window.CE_DB=D;

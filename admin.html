@@ -15,8 +15,7 @@
    PICTURE: a lista de pedidos com status e o livro-caixa do mês são o próprio desenho
    COLOUR and TYPE: branco, grafite, laranja de marcador; cores de status só nos selos; Archivo + Archivo Narrow
    LAYOUT: barra superior com abas, indicadores, filtros e tabela; ficha do pedido em painel lateral */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#f6f7f8,#1d2024);--ink:light-dark(#1b1d1f,#eceef0);--mute:light-dark(#5d636a,#a3a9b0);--line:light-dark(#d9dde1,#33383e);--grid:light-dark(#eef0f2,#202328);--acc:#ff5a1f;--pos:light-dark(#0b7a5c,#4cc59d);--neg:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--paper:#fff7ea;--ink:#1d1a17;--mute:#4a443d;--line:#e2d6c3;--grid:#f3e8d6;--acc:#ff6b3d;--pos:#1f6b3a;--neg:#7a1f2b;--laranja:rgba(255,107,61,.22);--bordo:rgba(122,31,43,.16);--amarelo:#ffd45c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
@@ -130,6 +129,41 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
   .stack td:empty{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.drawer{animation:in .22s ease}@keyframes in{from{transform:translateX(30px);opacity:0}}}
+/* ===== TEMA 2026 (painel, versão calma) ===== */
+input,select,textarea{border:2px solid var(--ink);border-radius:14px;background:var(--paper)}
+.btn{border:2px solid var(--ink);border-radius:999px;font-weight:700}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--acc)}
+.btn.ghost{border-color:transparent}
+.login{background-color:var(--paper);background-image:radial-gradient(#ead9bf 1.2px,transparent 1.2px);background-size:22px 22px}
+.lcard{border:2px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.lcard form{padding:32px}
+.lcard h1{font-size:34px;letter-spacing:-.03em}
+.lcard .stampb{border-top:2px solid var(--ink);background:var(--laranja)}
+.logo svg{width:38px;height:38px}
+.top{border-bottom:2px solid var(--ink)}
+.tabs{background:var(--paper);border:2px solid var(--ink);border-radius:999px}
+.tabs button{border-radius:999px;font-weight:700}
+h1{letter-spacing:-.03em;font-weight:800}
+.kpis{gap:14px;background:none;border:0}
+.kpi{background:var(--bg);border:2px solid var(--ink)!important;border-radius:18px;padding:16px 18px}
+.kpi:nth-child(1){background:var(--laranja)}.kpi:nth-child(2){background:var(--bordo)}
+.chips button{border:2px solid var(--ink);font-weight:700}
+.box{border:2px solid var(--ink);border-radius:22px}
+th{border-bottom:2px solid var(--ink)}
+tbody tr.click:hover{background:#fff1e6}
+.badge{border:1.5px solid var(--ink);background:var(--bg);font-weight:700}
+.drawer{border-left:2px solid var(--ink)}
+.dhead,.dfoot{border-color:var(--ink)}
+.ctrl{background:var(--paper);border:2px solid var(--ink);border-radius:18px}
+.pixqr{border:2px solid var(--ink);border-radius:16px}
+.hist li:first-child{border-color:var(--acc)}
+.tipo label{border:2px solid var(--ink);border-radius:999px}
+.tipo label:has(input:checked){background:var(--amarelo)}
+.bar .t{background:var(--paper);border:1.5px solid var(--ink)}.bar .t i{background:rgba(122,31,43,.45);border-radius:0}
+.mes .s{background:rgba(122,31,43,.45)}.mes .e{background:var(--acc)}
+.demo{background:var(--ink)}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}.kpi{border-right:2px solid var(--ink)!important;border-bottom:2px solid var(--ink)!important}}
+
 </style>
 </head>
 <body>
@@ -211,7 +245,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
           <h2>Saídas do mês por categoria</h2>
           <div class="bars" id="bcat"></div>
           <h2 style="margin-top:22px">Últimos 6 meses</h2>
-          <div class="legend"><span style="--c:var(--pos)">Entradas</span><span style="--c:var(--acc)">Saídas</span></div>
+          <div class="legend"><span style="--c:var(--acc)">Entradas</span><span style="--c:rgba(122,31,43,.45)">Saídas</span></div>
           <div class="bars" id="b6"></div>
         </div>
       </div>
@@ -243,7 +277,7 @@ legend{font:600 13px "Archivo Narrow",sans-serif;color:var(--mute);padding:0 0 8
 </aside>
 
 <script type="module">
-import * as D from './js/dados.js?v=20261202';
+import * as D from './js/dados.js?v=20261209';
 import { codigoPix, qrPix, pixConfigurado } from './js/pix.js?v=20261201';
 {
 const $=id=>document.getElementById(id);
